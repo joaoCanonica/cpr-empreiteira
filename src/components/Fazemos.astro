@@ -1,0 +1,90 @@
+---
+/** Escopo da CPR, dito como posição. O fecho é a base da seção, como a estrutura é a do prédio. */
+import { fazemos, naoFazemos } from '../config/escopo.ts';
+
+interface Props {
+  id: string;
+}
+const { id } = Astro.props;
+---
+
+<section {id} tabindex="-1" aria-label="O que a CPR faz e o que não faz">
+  <div class="grade colunas">
+    <div class="sim">
+      <h2>O que fazemos</h2>
+      <ul>
+        {fazemos.map((x) => <li>{x}</li>)}
+      </ul>
+    </div>
+    <div class="nao">
+      <h2>O que não fazemos</h2>
+      <ul>
+        {naoFazemos.map((x) => <li><span>{x}</span></li>)}
+      </ul>
+    </div>
+  </div>
+  <p class="fecho escuro"><span>Estrutura é a base de tudo.</span> <span>Por isso é só isso que a gente faz.</span></p>
+</section>
+
+<style>
+  section:focus {
+    outline: none;
+  }
+  .colunas {
+    padding-block: var(--secao);
+  }
+  .sim {
+    grid-column: 1 / 9;
+  }
+  .nao {
+    grid-column: 9 / -1;
+  }
+  h2 {
+    font-size: var(--t-h3);
+    padding-bottom: var(--e3);
+  }
+  .sim h2 {
+    color: var(--uniforme);
+  }
+  ul {
+    padding: 0;
+    list-style: none;
+    font: 640 calc(var(--t-h2) * 0.94) / 1.02 var(--titulo);
+    font-stretch: 78%;
+    letter-spacing: -0.012em;
+  }
+  li {
+    padding-block: 0.14em 0.16em;
+    border-top: var(--fio);
+  }
+  .nao ul {
+    color: var(--cinza);
+  }
+  .nao li {
+    border-color: var(--cinza);
+  }
+  .nao span {
+    text-decoration: line-through;
+    text-decoration-thickness: 2px;
+  }
+  .fecho {
+    max-width: none;
+    padding: clamp(2.5rem, 6vw, 6rem) var(--margem);
+    font: 640 clamp(2.6rem, 1.4rem + 5.4vw, 6.6rem) / 0.96 var(--titulo);
+    font-stretch: 78%;
+    letter-spacing: -0.012em;
+    text-wrap: balance;
+  }
+  .fecho span {
+    display: block;
+  }
+  @media (max-width: 800px) {
+    .sim,
+    .nao {
+      grid-column: 1 / -1;
+    }
+    .nao {
+      margin-top: var(--e5);
+    }
+  }
+</style>

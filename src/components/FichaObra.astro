@@ -1,0 +1,273 @@
+---
+/** Ficha da Obra: formulário à esquerda, prédio que cresce com o número de pavimentos à direita. */
+import { CIDADES, ETAPAS, MAX_PAVIMENTOS, MESES, SEM_DATA } from '../lib/ficha.ts';
+import { pisos, planta, QUADRO } from '../formulario/pilha.ts';
+import Formulario from './Formulario.astro';
+
+interface Props {
+  /** 1 na página de contato, 2 na home. */
+  nivel?: 1 | 2;
+}
+const { nivel = 2 } = Astro.props;
+const Titulo = nivel === 1 ? 'h1' : 'h2';
+---
+
+<section id="ficha" class:list={['grade', { pagina: nivel === 1 }]}>
+  <div class="cabeca">
+    <Titulo>Mande a sua obra</Titulo>
+    <p class="abre">Com estes dados a conversa já começa pela estrutura.</p>
+  </div>
+  <div class="campos">
+    <Formulario
+      tipo="obra"
+      botao="Enviar a ficha"
+      sucesso="Recebemos a ficha da sua obra."
+      finalidade="Usamos estes dados só para conversar sobre a sua obra."
+      passos
+    >
+      <fieldset data-pergunta="cidade" aria-describedby="erro-cidade">
+        <legend>Em que cidade é a obra?</legend>
+        <div class="opcoes">
+          {
+            CIDADES.map((c) => (
+              <label>
+                <input type="radio" name="cidade" value={c} required /> {c}
+              </label>
+            ))
+          }
+        </div>
+        <label class="outra">
+          <span class="so-leitor">Nome da outra cidade</span>
+          <input type="text" name="cidadeOutra" maxlength="80" placeholder="Nome da cidade" aria-describedby="erro-cidade" />
+        </label>
+        <p class="erro" id="erro-cidade" hidden></p>
+      </fieldset>
+
+      <div class="meia" data-pergunta="pavimentos">
+        <label class="rotulo" for="pavimentos">Quantos pavimentos?</label>
+        <input
+          type="text"
+          id="pavimentos"
+          name="pavimentos"
+          inputmode="numeric"
+          maxlength={String(MAX_PAVIMENTOS).length}
+          autocomplete="off"
+          required
+          aria-describedby="erro-pavimentos"
+        />
+        <p class="erro" id="erro-pavimentos" hidden></p>
+      </div>
+
+      <fieldset class="meia" data-pergunta="inicio" aria-describedby="erro-inicio">
+        <legend>Início previsto da estrutura</legend>
+        <div class="par">
+          <select name="inicioMes" aria-label="Mês" required aria-describedby="erro-inicio">
+            <option value="">Mês</option>
+            {MESES.map((m, i) => <option value={i + 1}>{m}</option>)}
+            <option value={SEM_DATA}>Ainda sem data</option>
+          </select>
+          <input
+            type="text"
+            name="inicioAno"
+            aria-label="Ano, com quatro números"
+            placeholder="Ano"
+            inputmode="numeric"
+            maxlength="4"
+            autocomplete="off"
+            aria-describedby="erro-inicio"
+          />
+        </div>
+        <p class="erro" id="erro-inicio" hidden></p>
+      </fieldset>
+
+      <fieldset data-pergunta="etapa" aria-describedby="erro-etapa">
+        <legend>Em que etapa a obra está?</legend>
+        <div class="opcoes">
+          {
+            ETAPAS.map((e) => (
+              <label>
+                <input type="radio" name="etapa" value={e} required /> {e}
+              </label>
+            ))
+          }
+        </div>
+        <p class="erro" id="erro-etapa" hidden></p>
+      </fieldset>
+
+      <div data-pergunta="link">
+        <label class="rotulo" for="link">Link do projeto <span class="ajuda">Opcional. Pode ser do Drive, Dropbox ou WeTransfer.</span></label>
+        <input type="text" id="link" name="link" inputmode="url" maxlength="400" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="erro-link" />
+        <p class="erro" id="erro-link" hidden></p>
+      </div>
+
+      <div class="meia" data-pergunta="nome">
+        <label class="rotulo" for="nome">Seu nome</label>
+        <input type="text" id="nome" name="nome" maxlength="100" autocomplete="name" required aria-describedby="erro-nome" />
+        <p class="erro" id="erro-nome" hidden></p>
+      </div>
+
+      <div class="meia" data-pergunta="empresa">
+        <label class="rotulo" for="empresa">Empresa</label>
+        <input type="text" id="empresa" name="empresa" maxlength="120" autocomplete="organization" required aria-describedby="erro-empresa" />
+        <p class="erro" id="erro-empresa" hidden></p>
+      </div>
+
+      <div data-pergunta="contato">
+        <label class="rotulo" for="contato">E-mail ou telefone com DDD</label>
+        <input type="text" id="contato" name="contato" maxlength="120" autocapitalize="off" autocomplete="email" required aria-describedby="erro-contato" />
+        <p class="erro" id="erro-contato" hidden></p>
+      </div>
+    </Formulario>
+    <slot />
+  </div>
+  <figure>
+    <svg viewBox={QUADRO} aria-hidden="true">
+      <Fragment set:html={planta()} />
+      <g data-pisos set:html={pisos(0)} />
+    </svg>
+    <figcaption class="nota">Desenho ilustrativo: um piso para cada pavimento que você informar.</figcaption>
+  </figure>
+</section>
+
+<script>
+  import { MAX_PAVIMENTOS, OUTRA } from '../lib/ficha.ts';
+  import { pisos } from '../formulario/pilha.ts';
+
+  const campo = document.querySelector<HTMLInputElement>('#pavimentos')!;
+  const alvo = document.querySelector('[data-pisos]')!;
+  const parado = matchMedia('(prefers-reduced-motion: reduce)');
+  let atual = 0;
+  let quadro = 0;
+
+  function subir() {
+    cancelAnimationFrame(quadro);
+    const n = /^\d+$/.test(campo.value.trim()) ? Number(campo.value) : 0;
+    const meta = n <= MAX_PAVIMENTOS ? n : 0;
+    if (meta === atual) return;
+    const de = atual;
+    const inicio = performance.now();
+    const dura = parado.matches ? 0 : Math.min(900, 250 + Math.abs(meta - de) * 25);
+    const passo = (agora: number) => {
+      const t = dura ? Math.min(1, Math.max(0, (agora - inicio) / dura)) : 1;
+      const v = Math.round(de + (meta - de) * (1 - (1 - t) ** 3));
+      if (v !== atual) alvo.innerHTML = pisos((atual = v));
+      if (t < 1) quadro = requestAnimationFrame(passo);
+    };
+    passo(inicio);
+  }
+  campo.addEventListener('input', subir);
+  subir(); // rascunho recuperado
+
+  // Escolher "Outra" já leva ao campo da cidade; "Ainda sem data" dispensa o ano.
+  const ano = document.querySelector<HTMLInputElement>('[name=inicioAno]')!;
+  const mes = document.querySelector<HTMLSelectElement>('[name=inicioMes]')!;
+  const semData = () => (ano.disabled = mes.value === 'indefinido');
+  mes.addEventListener('change', semData);
+  semData();
+  document.querySelector(`[name=cidade][value="${OUTRA}"]`)!.addEventListener('click', (e) => {
+    // detail 0 é teclado: ali a pessoa ainda pode estar passando pelas opções.
+    if ((e as MouseEvent).detail) document.querySelector<HTMLInputElement>('[name=cidadeOutra]')!.focus();
+  });
+</script>
+
+<style>
+  section {
+    row-gap: var(--e4);
+    padding-block: var(--secao);
+    background: var(--papel);
+  }
+  .pagina {
+    padding-top: var(--e4);
+    background: none;
+  }
+  .cabeca {
+    grid-column: 1 / -1;
+  }
+  h1,
+  h2 {
+    font-size: var(--t-h1);
+  }
+  .abre {
+    margin-top: var(--e2);
+  }
+  .campos {
+    grid-column: 1 / 8;
+  }
+  figure {
+    grid-column: 8 / -1;
+    position: sticky;
+    top: var(--e3);
+    align-self: start;
+    justify-self: center;
+    width: min(100%, 78svh);
+  }
+  svg {
+    width: 100%;
+    height: auto;
+  }
+  figcaption {
+    color: var(--cinza);
+  }
+  figure :global(.folha) {
+    fill: var(--papel);
+    stroke: var(--grafite);
+  }
+  section:not(.pagina) figure :global(.folha) {
+    fill: var(--prancha);
+  }
+  figure :global(.eixo) {
+    fill: none;
+    stroke: var(--cinza);
+    stroke-width: 0.8;
+    stroke-dasharray: 9 3 2 3;
+  }
+  figure :global(.traco) {
+    fill: none;
+    stroke: var(--grafite);
+    stroke-width: 1.4;
+  }
+  figure :global(.cheio) {
+    fill: var(--grafite);
+  }
+  figure :global(.pilar) {
+    stroke: var(--grafite);
+  }
+  figure :global(.vao) {
+    fill: color-mix(in srgb, var(--grafite) 16%, var(--papel));
+  }
+  figure :global(.laje) {
+    fill: var(--papel);
+    stroke: var(--grafite);
+    stroke-width: 0.8;
+  }
+  figure :global(text) {
+    fill: var(--grafite);
+    font: 640 46px var(--titulo);
+    font-stretch: 78%;
+  }
+  @media (max-width: 800px) {
+    /* O prédio cresce ao lado do título, à vista de quem digita. */
+    .cabeca {
+      grid-column: 1 / 8;
+    }
+    figure {
+      grid-column: 8 / -1;
+      grid-row: 1;
+      position: static;
+      align-self: end;
+      justify-self: end;
+      width: 100%;
+      max-width: 260px;
+    }
+    figcaption {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .campos {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

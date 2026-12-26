@@ -1,0 +1,457 @@
+---
+/** Uma obra em /obras. Tudo sai de src/content/obras: atualizar é acrescentar um marco no arquivo. */
+import type { CollectionEntry } from 'astro:content';
+import { publico } from '../config/campo.ts';
+import { corte } from '../lib/corte.ts';
+import { iso, lajes, porExtenso } from '../lib/obras.ts';
+import Foto from './Foto.astro';
+
+interface Props {
+  obra: CollectionEntry<'obras'>;
+  /** Primeira da página: a foto carrega com prioridade. */
+  primeira: boolean;
+}
+const { obra, primeira } = Astro.props;
+const { id, data: o } = obra;
+
+const local = publico(o.local);
+const construtora = publico(o.construtora);
+const total = publico(o.pavimentos);
+const metros = publico(o.alturaMetros);
+const ultimo = o.marcos.at(-1)!;
+const feitas = lajes(o.marcos);
+const desenho = corte(feitas.length, total, { largura: 320, andar: 30 });
+const proxima = feitas.length + 1;
+---
+
+<article aria-labelledby={id} data-obra>
+  <div class="grade cabeca">
+    <h2 id={id}>{o.nome}</h2>
+    <p class="nota">Atualizado em <time datetime={iso(ultimo.data)}>{porExtenso(ultimo.data)}</time></p>
+  </div>
+  <div class="capa"><Foto nome={o.capa} sizes="(max-width: 900px) 110vw, 100vw" prioridade={primeira} /></div>
+
+  <div class="grade corpo">
+    <dl>
+      {
+        local && (
+          <div>
+            <dt>Local</dt>
+            <dd>
+              {local.rua}, {local.bairro}, {local.cidade}
+            </dd>
+          </div>
+        )
+      }
+      {
+        construtora && (
+          <div>
+            <dt>Construtora</dt>
+            <dd>{construtora}</dd>
+          </div>
+        )
+      }
+      {
+        total && (
+          <div>
+            <dt>Pavimentos</dt>
+            <dd>
+              {total}
+              {metros && `, com ${metros} m de altura`}
+            </dd>
+          </div>
+        )
+      }
+      <div>
+        <dt>Etapa</dt>
+        <dd>{ultimo.texto}</dd>
+      </div>
+    </dl>
+
+    <div class="corte">
+      <h3>Corte por laje</h3>
+      <p class="nota ajuda" hidden>Toque em uma laje concretada.</p>
+      <div class="desenho" style={`max-width:${desenho.largura}px`}>
+        <Fragment set:html={desenho.svg} />
+        {total && <span class="total nota" style={`top:${desenho.topo}%`} aria-hidden="true">{total}º</span>}
+        <div class="andares" data-abas aria-label={`Lajes concretadas do ${o.nome}`} hidden>
+          {
+            [...desenho.faixas].reverse().map((f) => (
+              <button
+                type="button"
+                id={`${id}-aba-${f.n}`}
+                data-n={f.n}
+                aria-controls={`${id}-laje-${f.n}`}
+                style={`top:${f.topo}%;height:${f.altura}%`}
+              >
+                {f.n}º<span class="so-leitor"> pavimento</span>
+              </button>
+            ))
+          }
+        </div>
+      </div>
+      <p class="nota legenda">
+        Corte esquemático. Cheio: concretado. Tracejado: a executar.{
+          !total && ' A linha quebrada indica que o prédio continua.'
+        }
+      </p>
+    </div>
+
+    <div class="paineis">
+      {
+        feitas.map(({ n, marco }) => (
+          <section class="painel" id={`${id}-laje-${n}`} data-n={n} aria-labelledby={`${id}-titulo-${n}`}>
+            <div>
+              <h4 id={`${id}-titulo-${n}`}>{n}º pavimento</h4>
+              <p class="quando">
+                Concretado até <time datetime={iso(marco.data)}>{porExtenso(marco.data)}</time>
+              </p>
+              <p>Registro do dia: {marco.texto}.</p>
+            </div>
+            {marco.foto && (
+              <Foto
+                nome={marco.foto.arquivo}
+                sizes="(max-width: 900px) 90vw, 28vw"
+                legenda={`Imagem de ${porExtenso(marco.foto.data)}`}
+              />
+            )}
+          </section>
+        ))
+      }
+    </div>
+
+    <details>
+      <summary>Ver as lajes em tabela</summary>
+      <table>
+        <caption class="so-leitor">Situação de cada pavimento do {o.nome}</caption>
+        <thead>
+          <tr><th scope="col">Pavimento</th><th scope="col">Situação</th><th scope="col">Registro</th></tr>
+        </thead>
+        <tbody>
+          {
+            feitas.map(({ n, marco }) => (
+              <tr>
+                <th scope="row">{n}º</th>
+                <td>Concretado até {porExtenso(marco.data)}</td>
+                <td>{marco.texto}</td>
+              </tr>
+            ))
+          }
+          {
+            (!total || total >= proxima) && (
+              <tr>
+                <th scope="row">
+                  {total === proxima ? `${total}º` : total ? `${proxima}º ao ${total}º` : `${proxima}º em diante`}
+                </th>
+                <td>A executar</td>
+                <td />
+              </tr>
+            )
+          }
+        </tbody>
+      </table>
+    </details>
+  </div>
+
+  <div class="grade registro">
+    <div class="marcos">
+      <h3>Registro da obra</h3>
+      <ol reversed>
+        {
+          o.marcos.toReversed().map((m) => (
+            <li>
+              <time datetime={iso(m.data)}>{porExtenso(m.data)}</time>
+              {m.texto}.
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+    {
+      o.galeria.length > 0 && (
+        <div class="galeria">
+          {o.galeria.map((f) => (
+            <Foto nome={f.arquivo} sizes="(max-width: 900px) 90vw, 30vw" legenda={`Imagem de ${porExtenso(f.data)}`} />
+          ))}
+        </div>
+      )
+    }
+  </div>
+</article>
+
+<script>
+  // Sem JS, todas as lajes aparecem em sequência. Com JS, viram abas verticais (seta, Home e End).
+  for (const obra of document.querySelectorAll<HTMLElement>('[data-obra]')) {
+    const lista = obra.querySelector<HTMLElement>('[data-abas]')!;
+    const abas = [...lista.querySelectorAll('button')];
+    const paineis = [...obra.querySelectorAll<HTMLElement>('.painel')];
+    if (abas.length === 0) continue;
+
+    const abrir = (n: string, foco = false) => {
+      for (const a of abas) {
+        const on = a.dataset.n === n;
+        a.setAttribute('aria-selected', String(on));
+        a.tabIndex = on ? 0 : -1;
+        if (on && foco) a.focus();
+      }
+      for (const p of paineis) p.hidden = p.dataset.n !== n;
+      for (const l of obra.querySelectorAll<SVGElement>('svg [data-andar]')) {
+        l.classList.toggle('on', l.dataset.andar === n);
+      }
+    };
+
+    lista.setAttribute('role', 'tablist');
+    lista.setAttribute('aria-orientation', 'vertical');
+    for (const a of abas) {
+      a.setAttribute('role', 'tab');
+      a.addEventListener('click', () => abrir(a.dataset.n!));
+    }
+    for (const p of paineis) {
+      p.setAttribute('role', 'tabpanel');
+      p.tabIndex = 0;
+    }
+    lista.addEventListener('keydown', (e) => {
+      const i = abas.indexOf(document.activeElement as HTMLButtonElement);
+      const destino = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: abas.length - 1 }[e.key];
+      if (destino === undefined) return;
+      e.preventDefault();
+      abrir(abas[(destino + abas.length) % abas.length]!.dataset.n!, true);
+    });
+    lista.hidden = false;
+    obra.querySelector<HTMLElement>('.ajuda')!.hidden = false;
+    abrir(abas[0]!.dataset.n!);
+  }
+</script>
+
+<style>
+  .cabeca {
+    align-items: end;
+    row-gap: var(--e1);
+    padding-bottom: var(--e3);
+  }
+  h2 {
+    grid-column: 1 / 8;
+    font-size: var(--t-h1);
+  }
+  .cabeca p {
+    grid-column: 8 / -1;
+    justify-self: end;
+    color: var(--cinza);
+  }
+  .capa :global(figure) {
+    max-width: none !important;
+  }
+  .capa :global(img) {
+    height: clamp(260px, 74svh, 820px);
+    border-radius: 0;
+    object-fit: cover;
+  }
+
+  .corpo {
+    grid-template-rows: auto 1fr auto;
+    row-gap: var(--e4);
+    padding-block: var(--secao);
+    background: var(--papel);
+  }
+  .corte {
+    grid-column: 1 / 6;
+    grid-row: 1 / 4;
+  }
+  dl {
+    grid-column: 6 / -1;
+    grid-row: 1;
+  }
+  dl div {
+    display: grid;
+    grid-template-columns: 9em 1fr;
+    gap: var(--e2);
+    padding-block: 0.8em;
+    border-top: var(--fio);
+  }
+  dt {
+    color: var(--cinza);
+  }
+  dd {
+    font-weight: 600;
+  }
+  .ajuda {
+    margin-top: var(--e1);
+    color: var(--cinza);
+  }
+  .desenho {
+    position: relative;
+    margin: var(--e3) 0 var(--e2) 2.6rem;
+  }
+  .desenho :global(svg) {
+    width: 100%;
+    height: auto;
+  }
+  .desenho :global(.futuro) {
+    stroke: var(--cinza);
+    stroke-dasharray: 6 5;
+  }
+  .desenho :global(.fino) {
+    stroke: var(--cinza);
+  }
+  .desenho :global(.terra) {
+    stroke-width: 2;
+  }
+  .desenho :global([data-andar].on) {
+    fill: var(--uniforme);
+  }
+  .total {
+    position: absolute;
+    left: -2.6rem;
+    color: var(--cinza);
+    line-height: 1;
+    translate: 0 -50%;
+  }
+  .andares button {
+    position: absolute;
+    left: -2.6rem;
+    right: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--grafite);
+    font: 600 var(--t-nota) / 1 var(--texto);
+    text-align: left;
+    cursor: pointer;
+  }
+  .andares button:hover {
+    text-decoration: underline;
+  }
+  .andares button[aria-selected='true'] {
+    color: var(--uniforme);
+  }
+  .andares button:focus-visible {
+    outline-offset: 0;
+  }
+  .legenda {
+    max-width: 24em;
+    color: var(--cinza);
+  }
+
+  .paineis {
+    grid-column: 6 / -1;
+    grid-row: 2;
+    align-self: end;
+  }
+  .painel {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--vao);
+    align-items: end;
+  }
+  .painel[hidden] {
+    display: none;
+  }
+  .painel + .painel {
+    margin-top: var(--e4);
+  }
+  h4 {
+    margin: 0;
+    font: 640 clamp(2.2rem, 1.6rem + 1.8vw, 3.4rem) / 0.96 var(--titulo);
+    font-stretch: 78%;
+    letter-spacing: -0.012em;
+  }
+  .quando {
+    margin-block: var(--e2) var(--e1);
+    color: var(--uniforme);
+    font-weight: 600;
+  }
+  details {
+    grid-column: 6 / -1;
+    grid-row: 3;
+  }
+  summary {
+    padding-block: 0.7em;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--t-nota);
+  }
+  tr > * {
+    padding: 0.7em 1em 0.7em 0;
+    border-top: var(--fio);
+    text-align: left;
+    vertical-align: top;
+  }
+  tbody th {
+    white-space: nowrap;
+  }
+
+  .registro {
+    row-gap: var(--e4);
+    padding-block: var(--secao);
+  }
+  .marcos {
+    grid-column: 1 / 5;
+  }
+  ol {
+    padding: 0;
+    margin-top: var(--e3);
+    list-style: none;
+  }
+  li {
+    padding-block: var(--e2);
+    border-top: var(--fio);
+  }
+  li time {
+    display: block;
+    color: var(--cinza);
+    font-size: var(--t-nota);
+  }
+  /* Fotos de 720 px: nunca maiores que isso. A segunda desce, para não virar grade de cartões. */
+  .galeria {
+    display: grid;
+    grid-column: 6 / -1;
+    grid-template-columns: 1.25fr 1fr;
+    gap: var(--vao);
+  }
+  .galeria :global(figure:nth-child(even)) {
+    margin-top: var(--e5);
+  }
+  .galeria :global(figure:only-child) {
+    grid-column: 1 / -1;
+  }
+
+  @media (max-width: 900px) {
+    h2,
+    .cabeca p,
+    dl,
+    .corte,
+    .paineis,
+    details,
+    .marcos,
+    .galeria {
+      grid-column: 1 / -1;
+      grid-row: auto;
+    }
+    .cabeca p {
+      justify-self: start;
+    }
+    .corpo {
+      grid-template-rows: none;
+    }
+    dl div {
+      grid-template-columns: 6.5em 1fr;
+    }
+    .capa :global(img) {
+      height: auto;
+      aspect-ratio: 8 / 7;
+    }
+  }
+  @media (max-width: 560px) {
+    .painel,
+    .galeria {
+      grid-template-columns: 1fr;
+    }
+    .galeria :global(figure:nth-child(even)) {
+      margin-top: 0;
+    }
+  }
+</style>

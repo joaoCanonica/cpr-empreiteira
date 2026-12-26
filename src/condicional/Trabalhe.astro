@@ -1,0 +1,98 @@
+---
+// Só vira página com recebeCurriculos confirmado (astro.config.ts).
+import Formulario from '../components/Formulario.astro';
+import Foto from '../components/Foto.astro';
+import Rodape from '../components/Rodape.astro';
+import Topo from '../components/Topo.astro';
+import Base from '../layouts/Base.astro';
+import { FUNCOES } from '../lib/ficha.ts';
+---
+
+<Base
+  titulo="Trabalhe na CPR: carpinteiro, armador, pedreiro e servente"
+  descricao="Cadastro para quem quer trabalhar em estrutura de concreto armado com a CPR, em Porto Belo e Itapema."
+  trilha="Trabalhe"
+>
+  <Topo slot="topo" />
+  <section class="grade">
+    <div class="cabeca">
+      <h1>Trabalhe na CPR</h1>
+      <p class="abre">Estrutura de concreto armado, em Porto Belo e Itapema. Cinco perguntas e pronto.</p>
+    </div>
+    <div class="campos">
+      <Formulario
+        tipo="trabalho"
+        botao="Enviar cadastro"
+        sucesso="Recebemos o seu cadastro."
+        finalidade="Usamos estes dados só para vagas na CPR."
+      >
+        <fieldset data-pergunta="funcao" aria-describedby="erro-funcao">
+          <legend>Qual é a sua função?</legend>
+          <div class="opcoes">
+            {
+              FUNCOES.map((f) => (
+                <label>
+                  <input type="radio" name="funcao" value={f} required /> {f}
+                </label>
+              ))
+            }
+          </div>
+          <label class="outra">
+            <span class="so-leitor">Nome da outra função</span>
+            <input type="text" name="funcaoOutra" maxlength="60" placeholder="Qual função" aria-describedby="erro-funcao" />
+          </label>
+          <p class="erro" id="erro-funcao" hidden></p>
+        </fieldset>
+        <div data-pergunta="nome">
+          <label class="rotulo" for="nome">Seu nome</label>
+          <input type="text" id="nome" name="nome" maxlength="100" autocomplete="name" required aria-describedby="erro-nome" />
+          <p class="erro" id="erro-nome" hidden></p>
+        </div>
+        <div class="meia" data-pergunta="cidade">
+          <label class="rotulo" for="cidade">Cidade onde mora</label>
+          <input type="text" id="cidade" name="cidade" maxlength="80" autocomplete="address-level2" required aria-describedby="erro-cidade" />
+          <p class="erro" id="erro-cidade" hidden></p>
+        </div>
+        <div class="meia" data-pergunta="telefone">
+          <label class="rotulo" for="telefone">Telefone com DDD</label>
+          <input type="tel" id="telefone" name="telefone" maxlength="30" autocomplete="tel" required aria-describedby="erro-telefone" />
+          <p class="erro" id="erro-telefone" hidden></p>
+        </div>
+        <div data-pergunta="experiencia">
+          <label class="rotulo" for="experiencia">Sua experiência, em uma linha</label>
+          <input type="text" id="experiencia" name="experiencia" maxlength="200" autocomplete="off" required aria-describedby="erro-experiencia" />
+          <p class="erro" id="erro-experiencia" hidden></p>
+        </div>
+      </Formulario>
+    </div>
+    <div class="foto">
+      <Foto nome="equipe/uniforme-cpr-pb.jpg" sizes="(max-width: 800px) 92vw, 40vw" />
+    </div>
+  </section>
+  <Rodape slot="rodape" />
+</Base>
+
+<style>
+  section {
+    row-gap: var(--e4);
+    padding-block: var(--e4) var(--secao);
+  }
+  .cabeca {
+    grid-column: 1 / -1;
+  }
+  .abre {
+    margin-top: var(--e2);
+  }
+  .campos {
+    grid-column: 1 / 8;
+  }
+  .foto {
+    grid-column: 8 / -1;
+  }
+  @media (max-width: 800px) {
+    .campos,
+    .foto {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

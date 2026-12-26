@@ -1,0 +1,359 @@
+---
+/**
+ * A Prancha: o projeto no chão que se levanta e vira prédio.
+ * O HTML puro já é a versão parada: planta, título e etapas em lista. Com JS, WebGL e sem pedido de
+ * movimento reduzido, data-modo="rolagem" transforma a mesma marcação na sequência.
+ */
+import { plantaCss } from '../abertura/camera.ts';
+import { FOLHA, PAVIMENTOS, trechos } from '../abertura/modelo.ts';
+import { plantaSvg } from '../abertura/planta.ts';
+import { publico } from '../config/campo.ts';
+import { obrasPublicaveis } from '../lib/obras.ts';
+import Contato from './Contato.astro';
+import Ilustrativo from './Ilustrativo.astro';
+import Logo from './Logo.astro';
+
+interface Props {
+  /** id da seção seguinte, destino de "Pular abertura". */
+  depois: string;
+}
+const { depois } = Astro.props;
+
+const vega = (await obrasPublicaveis()).find((o) => o.id === 'vega')?.data;
+const pavimentos = vega && publico(vega.pavimentos);
+const metros = vega && publico(vega.alturaMetros);
+const textoLajes =
+  pavimentos && metros
+    ? `No Vega, em Porto Belo, serão ${pavimentos} pavimentos e ${metros} metros de altura.`
+    : 'O mesmo ciclo se repete em cada pavimento, até a última laje.';
+
+const etapas = [
+  {
+    trecho: trechos.preMontagem,
+    titulo: 'Pré-montagem',
+    texto: 'A obra começa antes do canteiro: projeto, equipe e cada etapa planejada no escritório.',
+  },
+  {
+    trecho: trechos.montagem,
+    titulo: 'Montagem',
+    texto: 'Fôrma e armação no lugar. Antes de seguir, a equipe confere medida, limpeza e segurança.',
+  },
+  {
+    trecho: trechos.concretagem,
+    titulo: 'Concretagem',
+    texto: 'Material, equipe e cronograma andam juntos. Aqui não existe espaço para improviso.',
+  },
+  {
+    trecho: trechos.desforma,
+    titulo: 'Desforma',
+    texto: 'A laje fica pronta, a obra é preparada e o ciclo recomeça um andar acima.',
+  },
+];
+const faixa = ([a, b]: readonly [number, number]) => ({ 'data-a': a, 'data-b': b });
+const css = plantaCss(FOLHA);
+const posicao = `.palco .planta{${css.paisagem}}@media (max-aspect-ratio:11/10){.palco .planta{${css.retrato}}}`;
+---
+
+<a class="pular" href={`#${depois}`}>Pular abertura</a>
+<section id="trilha" aria-label="Como a CPR executa a estrutura">
+  <script is:inline>
+    // Antes da pintura, para a página não mudar de altura depois.
+    if ('WebGL2RenderingContext' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+      document.currentScript.parentElement.dataset.modo = 'rolagem';
+  </script>
+  <style is:inline set:html={posicao}></style>
+  <div class="cena">
+    <div class="palco" aria-hidden="true">
+      <div class="planta" set:html={plantaSvg()} />
+    </div>
+
+    <header>
+      <Logo variante="palavra" altura={56} />
+      <Contato curto />
+    </header>
+
+    <div class="passos">
+      <div class="passo on" {...faixa(trechos.abertura)}>
+        <h1>Era só um desenho.</h1>
+        <p class="abre">
+          A CPR executa a estrutura de concreto armado de edifícios em Porto Belo e Itapema, da fundação à última laje.
+        </p>
+      </div>
+      {
+        etapas.map((e) => (
+          <div class="passo etapa" {...faixa(e.trecho)}>
+            <h2>{e.titulo}</h2>
+            <p class="abre">{e.texto}</p>
+          </div>
+        ))
+      }
+      <div class="passo lajes" {...faixa(trechos.lajes)}>
+        <h2>Laje por laje.</h2>
+        <p class="abre">{textoLajes}</p>
+      </div>
+      <div class="passo fim" {...faixa(trechos.fim)}>
+        <h2>A base de onde muitas histórias vão ser contadas.</h2>
+        <Contato />
+      </div>
+    </div>
+
+    <div class="nivel" aria-hidden="true">
+      <b>1</b>
+      <span>de {PAVIMENTOS}</span>
+    </div>
+
+    <div class="rodape-cena">
+      <Ilustrativo />
+      <a class="nota" href={`#${depois}`} tabindex="-1">Pular abertura</a>
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../abertura/trilha.ts';
+</script>
+
+<style>
+  /* Parado: movimento reduzido, sem WebGL ou sem JS. */
+  .cena {
+    position: relative;
+  }
+  .palco {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 100vh;
+    height: 100svh;
+    overflow: hidden;
+    container-type: size;
+  }
+  .planta {
+    position: absolute;
+    z-index: 1;
+  }
+  .planta :global(svg) {
+    width: 100%;
+  }
+  .planta :global(text) {
+    fill: currentColor;
+    stroke: none;
+    font-family: var(--titulo);
+    font-weight: 640;
+    font-stretch: 78%;
+  }
+  .palco :global(canvas) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  header {
+    position: absolute;
+    z-index: 3;
+    inset: 0 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: clamp(14px, 2.4vw, 32px) var(--margem);
+  }
+  .passos {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--e5) var(--vao);
+    padding: 0 var(--margem) var(--secao);
+  }
+  .passo {
+    grid-column: 1 / -1;
+  }
+  .passo:first-child {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    height: 100vh;
+    height: 100svh;
+    padding-bottom: clamp(76px, 13svh, 140px);
+  }
+  h1 {
+    max-width: 4.6em;
+    font-size: min(var(--t-h1), 19svh);
+  }
+  .passo > :global(* + *) {
+    margin-top: 1.1rem;
+  }
+  .passo p {
+    max-width: 21em;
+  }
+  .etapa {
+    grid-column: span 1;
+    padding-top: var(--e2);
+    border-top: var(--fio);
+  }
+  .etapa h2 {
+    font-size: var(--t-h3);
+  }
+  .fim h2 {
+    max-width: 9em;
+  }
+  .nivel {
+    display: none;
+  }
+  .rodape-cena {
+    position: absolute;
+    z-index: 2;
+    top: calc(100svh - 48px);
+    left: var(--margem);
+    right: var(--margem);
+    display: flex;
+    justify-content: space-between;
+    gap: var(--e2);
+  }
+  .rodape-cena a {
+    display: none;
+    color: var(--cinza);
+    white-space: nowrap;
+  }
+
+  /* Rolagem: a mesma marcação, uma etapa por vez sobre o 3D. */
+  #trilha[data-modo] {
+    height: 900vh;
+    height: 900svh;
+  }
+  [data-modo] .cena {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    overflow: hidden;
+  }
+  [data-modo] .passos {
+    display: block;
+    position: absolute;
+    inset: 0;
+    padding: 0;
+    pointer-events: none;
+  }
+  [data-modo] .passo {
+    position: absolute;
+    left: var(--margem);
+    bottom: clamp(76px, 13svh, 140px);
+    width: min(34rem, 40vw);
+    height: auto;
+    padding: 0;
+    border: 0;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  [data-modo] .passo.on {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  [data-modo] .etapa h2 {
+    font-size: min(var(--t-h2), 15svh);
+  }
+  [data-modo] .rodape-cena a {
+    display: block;
+  }
+  /* Cota de nível: acompanha a laje que está subindo. */
+  [data-modo] .nivel {
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    left: 0;
+    display: block;
+    width: max-content;
+    padding: 0.7rem 0 0 var(--nr, 3.2rem);
+    line-height: 1;
+    opacity: 0;
+    transform: translate(calc(var(--nx, 0px) + 14px), var(--ny, 0px));
+    transition: opacity 0.3s;
+  }
+  [data-modo] .nivel.on {
+    opacity: 1;
+  }
+  .nivel::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    border-top: var(--fio);
+  }
+  .nivel b {
+    display: block;
+    font: 640 clamp(3.4rem, 6.4vw, 6.4rem) / 0.86 var(--titulo);
+    font-stretch: 70%;
+    font-variant-numeric: tabular-nums;
+  }
+  .nivel span {
+    font-size: var(--t-nota);
+  }
+
+  @media (max-aspect-ratio: 11/10) {
+    .passos {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .passo:first-child,
+    [data-modo] .passo {
+      bottom: 68px;
+      padding-bottom: 68px;
+    }
+    [data-modo] .passo {
+      right: var(--margem);
+      width: auto;
+      padding-bottom: 0;
+    }
+    .passo > :global(* + *) {
+      margin-top: 0.8rem;
+    }
+    /* No celular o contador fica parado à esquerda, abaixo do logo. */
+    [data-modo] .nivel {
+      top: 96px;
+      left: var(--margem);
+      padding: 0.6rem 0 0;
+      transform: none;
+    }
+  }
+  /* Celular deitado: tudo mais baixo, para o título não encostar no logo. */
+  @media (max-height: 500px) and (min-aspect-ratio: 11/10) {
+    header {
+      padding-block: 8px;
+    }
+    header :global(img) {
+      width: auto;
+      height: 40px;
+    }
+    .cena header :global(a.botao) {
+      padding-block: 0.45em;
+    }
+    h1 {
+      font-size: 15svh;
+    }
+    .passo:first-child {
+      padding-bottom: 48px;
+    }
+    [data-modo] .passo {
+      bottom: 48px;
+      padding-bottom: 0;
+    }
+    .passo p {
+      font-size: 1rem;
+      line-height: 1.4;
+    }
+    .passo > :global(* + *) {
+      margin-top: 0.6rem;
+    }
+    .rodape-cena {
+      top: calc(100svh - 32px);
+    }
+    .rodape-cena :global(.nota) {
+      font-size: 0.75rem;
+    }
+  }
+  @media (max-width: 480px) {
+    .passos {
+      grid-template-columns: 1fr;
+      row-gap: var(--e4);
+    }
+  }
+</style>

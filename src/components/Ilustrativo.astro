@@ -1,0 +1,18 @@
+---
+/** Aviso obrigatório ao lado de todo 3D. */
+interface Props {
+  negativo?: boolean;
+}
+const { negativo = false } = Astro.props;
+---
+
+<p class:list={['nota', { negativo }]}>Modelo 3D ilustrativo. Não reproduz o projeto de uma obra.</p>
+
+<style>
+  p {
+    color: var(--cinza);
+  }
+  .negativo {
+    color: var(--prancha);
+  }
+</style>

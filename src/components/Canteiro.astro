@@ -1,0 +1,106 @@
+---
+/** Vídeo do canteiro: só baixa e toca quando aparece na tela. Sem JS ou com movimento reduzido, fica a foto. */
+import manifest from '../../media.manifest.json';
+import { motivoBloqueio, type Midia } from '../lib/midia.ts';
+import Foto from './Foto.astro';
+
+interface Props {
+  sizes: string;
+}
+const { sizes } = Astro.props;
+const video = (manifest as Midia[]).find((m) => m.arquivo === 'media/video/canteiro-aereo.mp4');
+const liberado = video && motivoBloqueio(video) === null;
+---
+
+<div class="canteiro">
+  <Foto nome="video/canteiro-loop-poster.jpg" {sizes} />
+  {
+    liberado && (
+      <>
+        <video
+          data-src={`/${video.arquivo}`}
+          width={video.largura}
+          height={video.altura}
+          aria-label={video.alt}
+          muted
+          loop
+          playsinline
+          preload="none"
+        />
+        <button type="button" hidden>
+          Pausar vídeo
+        </button>
+      </>
+    )
+  }
+</div>
+
+<script>
+  const parado = matchMedia('(prefers-reduced-motion: reduce)');
+  for (const caixa of document.querySelectorAll('.canteiro')) {
+    const video = caixa.querySelector('video');
+    const botao = caixa.querySelector('button');
+    if (!video || !botao) continue;
+
+    let quer = !parado.matches;
+    let visivel = false;
+    const aplicar = () => {
+      botao.textContent = quer ? 'Pausar vídeo' : 'Tocar vídeo';
+      if (quer && visivel) {
+        if (!video.src) video.src = video.dataset.src!;
+        // Economia de bateria pode negar o play: fica a foto e o botão.
+        video.play().catch(() => {
+          if (video.paused && visivel) botao.textContent = 'Tocar vídeo';
+        });
+      } else video.pause();
+    };
+    video.addEventListener('playing', () => video.classList.add('on'));
+    botao.addEventListener('click', () => {
+      quer = video.paused;
+      aplicar();
+    });
+    botao.hidden = false;
+    new IntersectionObserver(
+      ([e]) => {
+        visivel = e!.isIntersecting;
+        aplicar();
+      },
+      { threshold: 0.25 },
+    ).observe(caixa);
+  }
+</script>
+
+<style>
+  .canteiro {
+    position: relative;
+    max-width: 640px;
+  }
+  video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: var(--raio);
+    object-fit: cover;
+    opacity: 0;
+  }
+  video.on {
+    opacity: 1;
+  }
+  button {
+    position: absolute;
+    left: 12px;
+    bottom: 12px;
+    min-height: 44px;
+    padding: 0 1em;
+    border: 0;
+    border-radius: var(--raio);
+    background: var(--grafite);
+    color: var(--papel);
+    font: 600 var(--t-nota) / 1 var(--texto);
+    cursor: pointer;
+  }
+  button:hover {
+    background: var(--uniforme);
+  }
+</style>

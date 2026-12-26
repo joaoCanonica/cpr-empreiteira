@@ -1,0 +1,77 @@
+---
+/**
+ * Linha de cota do desenho técnico. Ocupa o tamanho do que mede:
+ * use só com medida verdadeira, nunca como enfeite.
+ */
+interface Props {
+  /** O que está sendo medido. Lido pelo leitor de tela. */
+  de: string;
+  /** Medida com unidade. Ex.: "91 m" */
+  medida: string;
+  direcao?: 'horizontal' | 'vertical';
+}
+
+const { de, medida, direcao = 'horizontal' } = Astro.props;
+---
+
+<p class:list={['cota', direcao]}>
+  <span class="linha" aria-hidden="true"></span>
+  <span class="valor"><span class="so-leitor">{de}: </span>{medida}</span>
+  <span class="linha" aria-hidden="true"></span>
+</p>
+
+<style>
+  .cota {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    max-width: none;
+    color: var(--grafite);
+    font-size: var(--t-nota);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .linha {
+    position: relative;
+    flex: 1;
+    min-width: 8px;
+    min-height: 8px;
+    /* o fio passa pelo centro da caixa */
+    background: linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat;
+  }
+  /* traço a 45 graus no limite da medida */
+  .linha::after {
+    content: '';
+    position: absolute;
+    width: 11px;
+    height: 1.5px;
+    background: currentColor;
+    rotate: -45deg;
+  }
+  .horizontal .linha::after {
+    top: calc(50% - 0.75px);
+  }
+  .horizontal .linha:first-child::after {
+    left: -5.5px;
+  }
+  .horizontal .linha:last-child::after {
+    right: -5.5px;
+  }
+  .vertical {
+    flex-direction: column;
+    height: 100%;
+  }
+  .vertical .linha {
+    background-size: 1px 100%;
+  }
+  .vertical .linha::after {
+    left: calc(50% - 5.5px);
+  }
+  .vertical .linha:first-child::after {
+    top: 0;
+  }
+  .vertical .linha:last-child::after {
+    bottom: 0;
+  }
+</style>

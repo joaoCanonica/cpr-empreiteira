@@ -1,0 +1,20 @@
+---
+interface Props {
+  variante?: 'horizontal' | 'logo' | 'palavra' | 'simbolo';
+  negativo?: boolean;
+  /** Altura em px. */
+  altura?: number;
+}
+
+/** Largura dividida pela altura do viewBox de cada SVG em public/media/brand. */
+const proporcao = { horizontal: 398 / 102, logo: 214 / 210, palavra: 196 / 176, simbolo: 181.1 / 100.6 };
+
+const { variante = 'horizontal', negativo = false, altura = 56 } = Astro.props;
+---
+
+<img
+  src={`/media/brand/cpr-${variante}${negativo ? '-negativo' : ''}.svg`}
+  alt="CPR Empreiteira"
+  width={Math.round(altura * proporcao[variante])}
+  height={altura}
+/>

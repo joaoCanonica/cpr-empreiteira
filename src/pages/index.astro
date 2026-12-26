@@ -1,0 +1,23 @@
+---
+import Abertura from '../components/Abertura.astro';
+import ErroQueSobe from '../components/ErroQueSobe.astro';
+import Fazemos from '../components/Fazemos.astro';
+import FichaObra from '../components/FichaObra.astro';
+import Historia from '../components/Historia.astro';
+import ObrasHoje from '../components/ObrasHoje.astro';
+import Rodape from '../components/Rodape.astro';
+import Base from '../layouts/Base.astro';
+---
+
+<Base
+  titulo="Empreiteira de estrutura de concreto armado em Porto Belo e Itapema | CPR"
+  descricao="A CPR executa a estrutura de concreto armado de edifícios, da fundação à última laje. Atende Porto Belo e Itapema, em Santa Catarina."
+>
+  <Abertura depois="fazemos" />
+  <Fazemos id="fazemos" />
+  <ObrasHoje />
+  <ErroQueSobe />
+  <Historia />
+  <FichaObra />
+  <Rodape slot="rodape" />
+</Base>

@@ -1,0 +1,49 @@
+---
+// Rota com parâmetro só para poder não existir: sem a autorização da M. Santos, /obras não é gerada.
+import type { GetStaticPaths } from 'astro';
+import Ficha from '../components/Ficha.astro';
+import Obra from '../components/Obra.astro';
+import Rodape from '../components/Rodape.astro';
+import Topo from '../components/Topo.astro';
+import Base from '../layouts/Base.astro';
+import { publico } from '../config/campo.ts';
+import { iso, obrasPublicaveis } from '../lib/obras.ts';
+import { registroDeObra } from '../lib/schema.ts';
+
+export const getStaticPaths = (async () =>
+  (await obrasPublicaveis()).length > 0 ? [{ params: { obras: 'obras' } }] : []) satisfies GetStaticPaths;
+
+const obras = await obrasPublicaveis();
+const nomes = obras.map((o) => o.data.nome).join(' e ');
+const registros = obras.map(({ id, data: o }) => {
+  const ultimo = o.marcos.at(-1)!;
+  return { id, nome: o.nome, etapa: ultimo.texto, atualizado: iso(ultimo.data), local: publico(o.local) };
+});
+const atualizado = registros.map((r) => r.atualizado).sort().at(-1);
+---
+
+<Base
+  titulo={`Obras em execução em Porto Belo: ${nomes} | CPR`}
+  descricao={`${nomes}, em Porto Belo: a estrutura de concreto armado que a CPR executa, laje por laje, com data em cada etapa.`}
+  trilha="Obras"
+  {atualizado}
+  schema={(site) => registros.map((r) => registroDeObra(site, r))}
+>
+  <Topo slot="topo" />
+  <div class="titulo">
+    <h1>Laje por laje, com data.</h1>
+    <p class="abre">O que já está concretado e em que etapa cada obra está.</p>
+  </div>
+  {obras.map((obra, i) => <Obra {obra} primeira={i === 0} />)}
+  <Ficha />
+  <Rodape slot="rodape" />
+</Base>
+
+<style>
+  .titulo {
+    padding: var(--e4) var(--margem) var(--secao);
+  }
+  .titulo p {
+    margin-top: var(--e2);
+  }
+</style>

@@ -1,0 +1,77 @@
+---
+/**
+ * Única forma de pôr foto no site. Sem autorização no manifest, não gera nada no build;
+ * em localhost mostra o motivo no lugar da foto.
+ */
+import { caminhoWebp, foto, larguras } from '../lib/fotos.ts';
+import { motivoBloqueio } from '../lib/midia.ts';
+
+interface Props {
+  nome: string;
+  /** Largura que a foto ocupa na tela, no formato do atributo sizes. */
+  sizes: string;
+  /** Só para a foto que aparece na primeira tela. */
+  prioridade?: boolean;
+  legenda?: string;
+}
+
+const { nome, sizes, prioridade = false, legenda } = Astro.props;
+const f = foto(nome);
+const motivo = motivoBloqueio(f);
+const url = (l: number) => `/fotos/${caminhoWebp(f, l)}.webp`;
+---
+
+{
+  !motivo && (
+    <figure style={`max-width:${f.largura}px`}>
+      <img
+        src={url(f.largura)}
+        srcset={larguras(f)
+          .map((l) => `${url(l)} ${l}w`)
+          .join(', ')}
+        sizes={sizes}
+        width={f.largura}
+        height={f.altura}
+        alt={f.alt}
+        loading={prioridade ? 'eager' : 'lazy'}
+        fetchpriority={prioridade ? 'high' : 'auto'}
+        decoding="async"
+      />
+      {legenda && <figcaption>{legenda}</figcaption>}
+    </figure>
+  )
+}
+{
+  motivo && __SERVIDOR_LOCAL__ && (
+    <div class="bloqueada" style={`aspect-ratio:${f.largura}/${f.altura};max-width:${f.largura}px`}>
+      <p>
+        Foto bloqueada: {motivo}. <br />
+        {nome}
+      </p>
+    </div>
+  )
+}
+
+<style>
+  img {
+    width: 100%;
+    height: auto;
+    border-radius: var(--raio);
+  }
+  figcaption {
+    margin-top: var(--e1);
+    color: var(--cinza);
+    font-size: var(--t-nota);
+  }
+  .bloqueada {
+    display: grid;
+    place-items: center;
+    padding: var(--e2);
+    border: 1px dashed var(--cinza);
+    border-radius: var(--raio);
+    color: var(--cinza);
+    font-size: var(--t-nota);
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+</style>

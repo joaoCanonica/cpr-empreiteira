@@ -1,0 +1,15 @@
+---
+/** Botão de contato. O canal (WhatsApp ou Ficha da Obra) vem de src/lib/contato.ts. */
+import { contato } from '../lib/contato.ts';
+import Botao from './Botao.astro';
+
+interface Props {
+  negativo?: boolean;
+  curto?: boolean;
+}
+
+const { negativo = false, curto = false } = Astro.props;
+const { href, rotulo, rotuloCurto } = contato();
+---
+
+<Botao {href} {negativo}>{curto ? rotuloCurto : rotulo}</Botao>

@@ -1,0 +1,229 @@
+---
+// Rota /_estilo, registrada em astro.config.ts (o Astro ignora arquivo com _ em src/pages).
+import tokens from '../styles/tokens.css?raw';
+import Botao from '../components/Botao.astro';
+import Contato from '../components/Contato.astro';
+import Cota from '../components/Cota.astro';
+import Foto from '../components/Foto.astro';
+import Ilustrativo from '../components/Ilustrativo.astro';
+import Logo from '../components/Logo.astro';
+import Base from '../layouts/Base.astro';
+import { lerCores, minimo, pares, razao } from '../lib/contraste.ts';
+
+const cores = lerCores(tokens);
+const usoTexto = { texto: 'Texto', grande: 'Título grande', grafico: 'Linha' };
+const n = (x: number) => x.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+// Trunca: 4,48 não pode aparecer como 4,5.
+const contraste = (a: string, b: string) => Math.floor(razao(cores[a]!, cores[b]!) * 10) / 10;
+---
+
+<Base titulo="Estilo | CPR" descricao="Sistema visual do site da CPR Empreiteira." noindex>
+  <header class="grade topo">
+    <div><Logo /></div>
+    <h1>Sistema visual</h1>
+  </header>
+
+  <section class="grade" aria-labelledby="cor">
+    <h2 id="cor">Cor</h2>
+    <ul class="pares">
+      {
+        pares.map((p) => (
+          <li>
+            <div class="amostra" style={`background:var(--${p.fundo});color:var(--${p.frente})`}>
+              {p.uso === 'texto' ? <p>Fôrma, armação e concreto.</p> : <p class="grande">Fôrma e armação</p>}
+            </div>
+            <p>
+              <strong>{n(contraste(p.frente, p.fundo))}:1</strong> · {p.frente} sobre {p.fundo}
+              <br />
+              {usoTexto[p.uso]}, mínimo {n(minimo[p.uso])}. {p.onde}.
+            </p>
+          </li>
+        ))
+      }
+    </ul>
+    <div class="desenho">
+      <span style="background:var(--madeira)"></span>
+      <span style="background:var(--aco)"></span>
+      <p>Madeira e aço entram só em desenho e 3D. Nunca em texto ou botão.</p>
+    </div>
+  </section>
+
+  <section class="grade" aria-labelledby="letra">
+    <h2 id="letra">Letra</h2>
+    <div class="letras">
+      <p class="t1">Da fundação à última laje</p>
+      <p class="t2">Pré-montagem</p>
+      <p class="t3">Medida, fôrma limpa, segurança, liberação</p>
+      <p class="abre">Antes de concretar, a equipe confere a medida. Uma viga fora do lugar atrapalha tudo o que vem depois.</p>
+      <p>
+        Texto corrido em Instrument Sans. A linha tem largura máxima para que o engenheiro leia no celular, de pé, no
+        meio do canteiro. Acentos: ção, laje, à, é, í, ó, ú, ê, ô. Números: 0123456789 m³.
+      </p>
+      <p class="nota">Nota e legenda.</p>
+    </div>
+  </section>
+
+  <section class="grade" aria-labelledby="botao">
+    <h2 id="botao">Botão e contato</h2>
+    <div class="linha"><Contato /><Botao href="#conteudo">Voltar ao topo</Botao></div>
+    <div class="linha escuro"><Contato negativo /><a href="#botao">Link em seção escura</a></div>
+  </section>
+
+  <section class="grade" aria-labelledby="logo">
+    <h2 id="logo">Logo</h2>
+    <div class="logos">
+      <div class="medido">
+        <Logo altura={64} />
+        <Cota de="Altura do logo" medida="64 px" direcao="vertical" />
+        <Cota de="Largura do logo" medida="250 px" />
+      </div>
+      <Logo variante="logo" altura={120} />
+      <Logo variante="palavra" altura={96} />
+      <Logo variante="simbolo" altura={56} />
+    </div>
+    <div class="logos escuro">
+      <Logo negativo altura={80} />
+      <Logo variante="logo" negativo altura={120} />
+      <Logo variante="palavra" negativo altura={96} />
+      <Logo variante="simbolo" negativo altura={56} />
+    </div>
+    <p class="explica">
+      A linha de cota ocupa o tamanho exato do que mede. Se não há medida verdadeira, não há cota.
+    </p>
+  </section>
+
+  <section class="grade" aria-labelledby="foto">
+    <h2 id="foto">Foto</h2>
+    <div class="foto-a">
+      <Foto
+        nome="equipe/uniforme-cpr-pb.jpg"
+        sizes="(max-width: 760px) 90vw, 50vw"
+        legenda="Liberada: de costas, sem rosto e sem nome."
+      />
+    </div>
+    <div class="foto-b">
+      <Foto nome="equipe/detalhe-armadura-espacador.jpg" sizes="(max-width: 760px) 90vw, 33vw" />
+      <Foto nome="equipe/capacete-mestre-de-obras.jpg" sizes="(max-width: 760px) 90vw, 33vw" />
+    </div>
+  </section>
+
+  <section class="grade" aria-labelledby="aviso">
+    <h2 id="aviso">Aviso do 3D</h2>
+    <div class="explica"><Ilustrativo /></div>
+  </section>
+</Base>
+
+<style>
+  .topo {
+    padding-block: var(--e3) var(--secao);
+    row-gap: var(--e5);
+  }
+  .topo > * {
+    grid-column: 1 / -1;
+  }
+  section {
+    row-gap: var(--e4);
+    padding-bottom: var(--secao);
+  }
+  h2,
+  .linha,
+  .logos,
+  .explica,
+  .letras,
+  .pares,
+  .desenho,
+  .foto-a,
+  .foto-b {
+    grid-column: 1 / -1;
+  }
+  .pares {
+    padding: 0;
+    list-style: none;
+    border-top: var(--fio);
+  }
+  .pares li {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: var(--vao);
+    align-items: center;
+    border-bottom: var(--fio);
+  }
+  .pares li > p {
+    padding-block: var(--e1);
+  }
+  .amostra {
+    display: grid;
+    align-content: center;
+    align-self: stretch;
+    padding: var(--e3) var(--e2);
+  }
+  .grande {
+    font: 640 1.75rem/1 var(--titulo);
+    font-stretch: 78%;
+  }
+  .desenho {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--e2);
+  }
+  .desenho span {
+    width: 64px;
+    height: 32px;
+  }
+  .letras > * + * {
+    margin-top: var(--e3);
+  }
+  .t1,
+  .t2,
+  .t3 {
+    max-width: none;
+    font-family: var(--titulo);
+    font-weight: 640;
+    font-stretch: 78%;
+    letter-spacing: -0.012em;
+    line-height: 0.96;
+    text-wrap: balance;
+  }
+  .t1 {
+    font-size: var(--t-h1);
+  }
+  .t2 {
+    font-size: var(--t-h2);
+  }
+  .t3 {
+    font-size: var(--t-h3);
+    line-height: 1.05;
+  }
+  .linha,
+  .logos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e3) var(--e4);
+    align-items: center;
+  }
+  .escuro {
+    padding: var(--e4) var(--e3);
+  }
+  .medido {
+    display: grid;
+    grid-template-columns: 250px auto;
+    gap: var(--e2);
+  }
+  @media (min-width: 760px) {
+    .letras {
+      grid-column: 3 / -1;
+    }
+    .foto-a {
+      grid-column: 1 / 7;
+    }
+    .foto-b {
+      grid-column: 8 / -1;
+    }
+  }
+  .foto-b {
+    display: grid;
+    gap: var(--vao);
+    align-content: start;
+  }
+</style>

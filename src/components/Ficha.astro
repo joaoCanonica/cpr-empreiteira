@@ -1,0 +1,39 @@
+---
+/** Convite no fim das páginas internas. O formulário fica em /contato e na home. */
+import Botao from './Botao.astro';
+---
+
+<section class="grade">
+  <h2>Mande a sua obra</h2>
+  <div>
+    <p class="abre">
+      Cidade, número de pavimentos, etapa e início previsto. Com isso a conversa já começa pela estrutura.
+    </p>
+    <Botao href="/contato/">Preencher a ficha da obra</Botao>
+  </div>
+</section>
+
+<style>
+  section {
+    align-items: end;
+    row-gap: var(--e3);
+    padding-block: var(--secao);
+    background: var(--papel);
+  }
+  h2 {
+    grid-column: 1 / 8;
+    font-size: var(--t-h1);
+  }
+  div {
+    grid-column: 8 / -1;
+  }
+  p {
+    margin-bottom: var(--e3);
+  }
+  @media (max-width: 800px) {
+    h2,
+    div {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

@@ -1,0 +1,84 @@
+---
+import { publico } from '../config/campo.ts';
+import { empresa } from '../config/empresa.ts';
+import { contato, linkEmail } from '../lib/contato.ts';
+import { menu } from '../lib/paginas.ts';
+
+const endereco = publico(empresa.endereco);
+const instagram = publico(empresa.instagram);
+const email = publico(empresa.email);
+const { canal, href, rotulo } = contato();
+const links = await menu();
+---
+
+<footer class="escuro">
+  <img src="/media/brand/cpr-logo-negativo.svg" alt="CPR Empreiteira" width="214" height="210" loading="lazy" />
+  <nav aria-label="Páginas">
+    <ul class="canais">
+      {
+        [...links, { href: '/contato/', nome: 'Contato' }].map((l) => (
+          <li>
+            <a href={l.href}>{l.nome}</a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+  <div>
+    <ul class="canais">
+      {canal === 'whatsapp' && <li><a {href}>{rotulo}</a></li>}
+      {email && <li><a href={linkEmail()}>{email}</a></li>}
+      {instagram && <li><a href={`https://www.instagram.com/${instagram}/`}>Instagram @{instagram}</a></li>}
+    </ul>
+    <address>
+      <p>{publico(empresa.razaoSocial)}</p>
+      <p>CNPJ {publico(empresa.cnpj)}</p>
+      {
+        endereco && (
+          <p>
+            {endereco.rua}, {endereco.bairro}, {endereco.cidade}/{endereco.uf}, {endereco.cep}
+          </p>
+        )
+      }
+      <p>
+        <a href="/privacidade/">Privacidade</a>
+      </p>
+    </address>
+  </div>
+</footer>
+
+<style>
+  footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: var(--e5);
+    padding: var(--secao) var(--margem) var(--e5);
+  }
+  img {
+    width: clamp(200px, 30vw, 420px);
+    height: auto;
+  }
+  .canais {
+    padding: 0;
+    list-style: none;
+    font-size: var(--t-abre);
+    font-weight: 600;
+  }
+  .canais a {
+    display: inline-block;
+    padding-block: 0.4em;
+    overflow-wrap: anywhere;
+  }
+  address {
+    margin-top: var(--e3);
+    color: var(--prancha);
+    font-size: var(--t-nota);
+    font-style: normal;
+  }
+  address a {
+    display: inline-block;
+    padding-block: 0.4em;
+  }
+</style>

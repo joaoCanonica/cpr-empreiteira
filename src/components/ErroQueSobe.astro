@@ -1,0 +1,436 @@
+---
+/**
+ * O visitante tira um pilar do eixo e vê o desvio passar de andar em andar.
+ * O desvio é herdado, não somado: é o que acontece quando o pilar de cima nasce sobre o de baixo.
+ * O HTML já sai com o exemplo desenhado, então funciona sem JS.
+ */
+import { ESCALA, EXEMPLO, MAXIMO, recado } from '../lib/desvio.ts';
+
+interface Props {
+  titulo?: string;
+}
+const { titulo = 'O erro que sobe' } = Astro.props;
+
+const ANDARES = 8;
+const PE = 46;
+const TERRA = 402;
+const EIXOS = [
+  { x: 40, nome: 'A' },
+  { x: 175, nome: 'B' },
+  { x: 310, nome: 'C' },
+];
+const [E0, , EC] = EIXOS as [(typeof EIXOS)[0], (typeof EIXOS)[0], (typeof EIXOS)[0]];
+const LAJE = 8;
+const PILAR = 16;
+const andares = Array.from({ length: ANDARES }, (_, i) => TERRA - (i + 1) * PE);
+const dx = EXEMPLO * ESCALA;
+const conferencia = ['Medida', 'Fôrma limpa', 'Segurança', 'Liberação'];
+---
+
+<section id="erro-que-sobe" class="grade" data-erro>
+  <div class="texto">
+    <h2>{titulo}</h2>
+    <p class="abre">
+      <slot>Uma viga ou um pilar fora de medida, se for concretado, atrapalha todos os passos seguintes.</slot>
+      {' '}<span class="convite" hidden>Tire o pilar do lugar e veja.</span>
+    </p>
+  </div>
+
+  <figure>
+    <svg viewBox="0 0 450 456" role="img" aria-label="Elevação de oito pavimentos. O pilar do térreo sai do eixo C e os pilares de cima, apoiados nele, saem junto.">
+      <g class="eixos">
+        {
+          EIXOS.map(({ x, nome }) => (
+            <>
+              <path d={`M${x} 14V424`} />
+              <circle cx={x} cy="438" r="14" />
+              <text x={x} y="443.5" text-anchor="middle">
+                {nome}
+              </text>
+            </>
+          ))
+        }
+      </g>
+      {/* Onde o pilar deveria estar. */}
+      <g class="projeto">
+        {andares.map((y) => <rect x={EC.x - PILAR / 2} y={y + LAJE} width={PILAR} height={PE - LAJE} />)}
+      </g>
+      <g class="certo">
+        {
+          andares.map((y) => (
+            <>
+              <rect class="laje" x={E0.x - 20} y={y} width={EC.x - E0.x + 40} height={LAJE} />
+              {EIXOS.slice(0, 2).map((e) => (
+                <rect x={e.x - PILAR / 2} y={y + LAJE} width={PILAR} height={PE - LAJE} />
+              ))}
+            </>
+          ))
+        }
+      </g>
+      {
+        andares.map((y) => (
+          <g class="andar fora" transform={`translate(${dx})`}>
+            <rect class="laje" x={EC.x - 60} y={y} width="80" height={LAJE} />
+            <rect class="pilar" x={EC.x - PILAR / 2} y={y + LAJE} width={PILAR} height={PE - LAJE} />
+            <g class="cota">
+              <path class="medida" d={`M${EC.x - dx} ${y + 27}H${EC.x}`} />
+              <path d={`M${EC.x - 4} ${y + 31}l8 -8`} />
+              <text x={EC.x + 15} y={y + 33}>
+                {EXEMPLO} mm
+              </text>
+            </g>
+          </g>
+        ))
+      }
+      <path class="terra" d={`M0 ${TERRA}H450`} />
+    </svg>
+    <figcaption class="nota">
+      Escala ampliada para visualização. Ilustração, não é cálculo estrutural.
+    </figcaption>
+  </figure>
+
+  <div class="controle">
+    <div class="regua" hidden>
+      <label for="desvio">Desvio no pilar do térreo</label>
+      <output for="desvio">{EXEMPLO} mm</output>
+      <input id="desvio" type="range" min="0" max={MAXIMO} step="1" value={EXEMPLO} autocomplete="off" />
+    </div>
+    <p class="recado">{recado(EXEMPLO)}</p>
+    <p class="so-leitor" role="status"></p>
+    <button type="button" hidden>Conferir antes de concretar</button>
+    <ul class="lista" aria-label="O que a equipe confere antes de concretar">
+      {
+        conferencia.map((c, i) => (
+          <li style={`--i:${i}`}>
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <circle cx="8" cy="8" r="2.5" />
+              <path d="M2 8.5l4 4 8-9" pathLength="1" />
+            </svg>
+            {c}
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<script>
+  import { ESCALA, EXEMPLO, falado, recado } from '../lib/desvio.ts';
+
+  const raiz = document.querySelector<HTMLElement>('[data-erro]')!;
+  const regua = raiz.querySelector<HTMLElement>('.regua')!;
+  const faixa = raiz.querySelector('input')!;
+  const saida = raiz.querySelector('output')!;
+  const texto = raiz.querySelector('.recado')!;
+  const aviso = raiz.querySelector('[role=status]')!;
+  const botao = raiz.querySelector('button')!;
+  const lista = raiz.querySelector('.lista')!;
+  const andares = [...raiz.querySelectorAll<SVGGElement>('.andar')].map((g) => {
+    const medida = g.querySelector('.medida')!;
+    const [, y, x] = /^M\S+ (\S+)H(\S+)$/.exec(medida.getAttribute('d')!)!.map(Number) as [number, number, number];
+    return { g, medida, rotulo: g.querySelector('text')!, x, y, v: 0 };
+  });
+  const parado = matchMedia('(prefers-reduced-motion: reduce)');
+
+  let alvo = EXEMPLO;
+  let quadro = 0;
+  let antes = 0;
+
+  function desenhar() {
+    for (const a of andares) {
+      const d = a.v * ESCALA;
+      a.g.setAttribute('transform', `translate(${d.toFixed(2)})`);
+      a.medida.setAttribute('d', `M${(a.x - d).toFixed(2)} ${a.y}H${a.x}`);
+      a.rotulo.textContent = `${Math.round(a.v)} mm`;
+      a.g.classList.toggle('fora', a.v >= 0.5);
+    }
+  }
+  // Cada andar persegue o de baixo: é assim que o erro sobe na tela.
+  function passo(agora: number) {
+    const k = 1 - Math.exp(-Math.min(0.05, (agora - antes) / 1000) * 15);
+    antes = agora;
+    let guia = alvo;
+    let falta = 0;
+    for (const a of andares) {
+      a.v += (guia - a.v) * k;
+      guia = a.v;
+      falta = Math.max(falta, Math.abs(alvo - a.v));
+    }
+    if (falta < 0.05) for (const a of andares) a.v = alvo;
+    desenhar();
+    quadro = falta < 0.05 ? 0 : requestAnimationFrame(passo);
+  }
+  function ir(mm: number) {
+    alvo = mm;
+    faixa.value = String(mm);
+    faixa.setAttribute('aria-valuetext', falado(mm));
+    saida.textContent = `${mm} mm`;
+    texto.textContent = recado(mm);
+    if (parado.matches) {
+      for (const a of andares) a.v = mm;
+      desenhar();
+    } else if (!quadro) {
+      antes = performance.now();
+      quadro = requestAnimationFrame(passo);
+    }
+  }
+
+  regua.hidden = botao.hidden = raiz.querySelector<HTMLElement>('.convite')!.hidden = false;
+  let mexeu = false;
+  faixa.addEventListener('input', () => {
+    mexeu = true;
+    lista.classList.remove('ok');
+    ir(faixa.valueAsNumber);
+  });
+  // O recado é lido quando a pessoa solta, não a cada milímetro.
+  faixa.addEventListener('change', () => (aviso.textContent = recado(alvo)));
+  botao.addEventListener('click', () => {
+    mexeu = true;
+    lista.classList.add('ok');
+    ir(0);
+    aviso.textContent = 'Medida, fôrma limpa, segurança e liberação conferidas. No prumo. Pode seguir.';
+  });
+
+  if (parado.matches) ir(EXEMPLO);
+  else {
+    // Começa no prumo e mostra o erro subir uma vez, quando o desenho aparece.
+    ir(0);
+    const olho = new IntersectionObserver(
+      ([e]) => {
+        if (!e!.isIntersecting) return;
+        olho.disconnect();
+        setTimeout(() => mexeu || ir(EXEMPLO), 500);
+      },
+      { threshold: 0.6 },
+    );
+    olho.observe(raiz.querySelector('figure')!);
+  }
+</script>
+
+<style>
+  section {
+    grid-template-rows: auto 1fr;
+    row-gap: var(--e4);
+    padding-block: var(--secao);
+  }
+  .texto {
+    grid-column: 1 / 7;
+  }
+  h2 {
+    font-size: var(--t-h1);
+  }
+  .abre {
+    max-width: 24em;
+    margin-top: var(--e3);
+  }
+
+  figure {
+    grid-column: 7 / -1;
+    grid-row: 1 / 3;
+    justify-self: end;
+    width: min(100%, 86svh);
+  }
+  figure > svg {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  figcaption {
+    margin-top: var(--e2);
+    color: var(--cinza);
+  }
+  figure rect {
+    fill: var(--prancha);
+    stroke: var(--grafite);
+    stroke-width: 1.5;
+  }
+  figure .laje {
+    fill: var(--grafite);
+    stroke: none;
+  }
+  .eixos {
+    fill: none;
+    stroke: var(--cinza);
+  }
+  .eixos path {
+    stroke-dasharray: 14 4 2 4;
+  }
+  .eixos text {
+    fill: var(--grafite);
+    stroke: none;
+    font: 640 16px var(--titulo);
+    font-stretch: 78%;
+  }
+  .projeto rect {
+    fill: none;
+    stroke: var(--cinza);
+    stroke-width: 1;
+    stroke-dasharray: 4 3;
+  }
+  .terra {
+    stroke: var(--grafite);
+    stroke-width: 2;
+  }
+  .fora .laje {
+    fill: var(--aco);
+  }
+  .fora .pilar {
+    fill: color-mix(in srgb, var(--aco) 30%, var(--prancha));
+    stroke: var(--aco);
+  }
+  .cota {
+    stroke: var(--grafite);
+    stroke-width: 1.5;
+    opacity: 0;
+  }
+  .fora .cota {
+    opacity: 1;
+  }
+  .cota text {
+    fill: var(--grafite);
+    stroke: none;
+    font: 600 17px var(--texto);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .controle {
+    grid-column: 1 / 6;
+    align-self: end;
+  }
+  .regua {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+    font-weight: 600;
+  }
+  .regua[hidden] {
+    display: none;
+  }
+  output {
+    font: 640 var(--t-h3) / 1 var(--titulo);
+    font-stretch: 78%;
+    font-variant-numeric: tabular-nums;
+  }
+  input {
+    grid-column: 1 / -1;
+    width: 100%;
+    height: 48px;
+    margin: 0;
+    appearance: none;
+    background: linear-gradient(var(--grafite), var(--grafite)) center / 100% 2px no-repeat;
+    cursor: grab;
+    touch-action: pan-y;
+  }
+  input:active {
+    cursor: grabbing;
+  }
+  /* O cursor é o pilar visto de frente. Os dois seletores não podem ir juntos. */
+  input::-webkit-slider-thumb {
+    width: 28px;
+    height: 40px;
+    border: 0;
+    border-radius: var(--raio);
+    appearance: none;
+    background: var(--grafite);
+  }
+  input::-moz-range-thumb {
+    width: 28px;
+    height: 40px;
+    border: 0;
+    border-radius: var(--raio);
+    background: var(--grafite);
+  }
+  /* O anel fica no cursor, não na faixa inteira, que cobriria o rótulo. */
+  input:focus-visible {
+    outline: none;
+  }
+  input:focus-visible::-webkit-slider-thumb {
+    outline: 3px solid var(--uniforme);
+    outline-offset: 3px;
+  }
+  input:focus-visible::-moz-range-thumb {
+    outline: 3px solid var(--uniforme);
+    outline-offset: 3px;
+  }
+  .recado {
+    /* Duas linhas reservadas: o texto muda e nada embaixo se mexe. */
+    min-height: 2.1em;
+    margin: var(--e2) 0 var(--e3);
+    font: 640 var(--t-h3) / 1.05 var(--titulo);
+    font-stretch: 78%;
+    text-wrap: balance;
+  }
+  button {
+    min-height: 48px;
+    padding: 0.8em 1.25em;
+    border: 0;
+    border-radius: var(--raio);
+    background: var(--grafite);
+    color: var(--papel);
+    font: 600 1em / 1.3 var(--texto);
+    cursor: pointer;
+  }
+  button:hover {
+    background: var(--uniforme);
+  }
+  .lista {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4em var(--e3);
+    padding: 0;
+    margin-top: var(--e3);
+    list-style: none;
+  }
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+  }
+  li svg {
+    width: 18px;
+  }
+  li circle {
+    fill: var(--cinza);
+  }
+  .ok li circle {
+    opacity: 0;
+    transition: opacity 0s calc(var(--i) * 0.18s);
+  }
+  li path {
+    fill: none;
+    stroke: var(--uniforme);
+    stroke-width: 2.5;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+  .ok li path {
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 0.25s calc(var(--i) * 0.18s);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ok li circle,
+    .ok li path {
+      transition: none;
+    }
+  }
+
+  @media (max-width: 900px) {
+    section {
+      grid-template-rows: none;
+      row-gap: var(--e3);
+    }
+    .texto,
+    figure,
+    .controle {
+      grid-column: 1 / -1;
+      grid-row: auto;
+    }
+    figure {
+      justify-self: center;
+      width: min(100%, 52svh);
+    }
+    figcaption {
+      margin-top: var(--e1);
+    }
+  }
+</style>
