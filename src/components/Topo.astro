@@ -47,4 +47,16 @@ const aqui = Astro.url.pathname.replace(/\/?$/, '/');
     text-decoration: underline;
     text-decoration-thickness: 2px;
   }
+  /* Celular: logo e botão na primeira linha, menu na segunda. */
+  @media (max-width: 600px) {
+    header {
+      justify-content: space-between;
+      row-gap: var(--e1);
+    }
+    nav {
+      order: 1;
+      width: 100%;
+      margin-left: 0;
+    }
+  }
 </style>

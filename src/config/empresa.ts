@@ -21,6 +21,8 @@ export interface Empresa {
   socia: Campo<string>;
   /** Com https:// e sem barra no fim. Enquanto não houver, o site sai sem canonical. */
   dominio: Campo<string>;
+  /** Entrevista de 14/12, original sem marca do Instagram. Caminho a partir de public/, também no media.manifest.json. */
+  videoEntrevista: Campo<string>;
   /** Autorização escrita para citar e mostrar Vega e Square. */
   autorizacaoMSantos: Campo<true>;
   /** Aprovação da história e da frase "era só um desenho". */
@@ -40,6 +42,7 @@ export const empresa: Empresa = {
   responsavelTecnico: { v: null, s: 'aviso' },
   socia: { v: null, s: 'aviso' },
   dominio: { v: null, s: 'aviso' },
+  videoEntrevista: { v: null, s: 'aviso' },
   autorizacaoMSantos: { v: null, s: 'bloqueante' },
   historiaAprovada: { v: null, s: 'bloqueante' },
 };
@@ -55,6 +58,7 @@ export const oQuePedir: Record<keyof Empresa, string> = {
   responsavelTecnico: 'Responsável técnico e registro no CREA',
   socia: 'Autorização para citar o nome da sócia',
   dominio: 'Domínio do site',
+  videoEntrevista: 'Vídeo original da entrevista de 14/12 e autorização de imagem',
   autorizacaoMSantos: 'Autorização da M. Santos para citar e mostrar Vega e Square',
   historiaAprovada: 'Aprovação da história e da frase "era só um desenho"',
 };

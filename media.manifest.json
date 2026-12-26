@@ -11,6 +11,17 @@
     "altura": 744
   },
   {
+    "arquivo": "media/equipe/armacao-pronta.jpg",
+    "origem": "_brutos/videos/v1-planejamento-e-execucao.mp4 (35,5 s, recorte)",
+    "qualidade": "B",
+    "pessoaIdentificavel": false,
+    "autorizacao": false,
+    "dependeMSantos": false,
+    "alt": "Armação de aço já amarrada, em pé entre peças de madeira.",
+    "largura": 640,
+    "altura": 470
+  },
+  {
     "arquivo": "media/equipe/armador-uniforme-cpr.jpg",
     "origem": "_brutos/videos/v7-atualizacao-vega-square.mp4 (17 s)",
     "qualidade": "B",
@@ -75,6 +86,17 @@
     "alt": "Mão com luva ajusta barras de aço da armação.",
     "largura": 720,
     "altura": 744
+  },
+  {
+    "arquivo": "media/equipe/painel-de-forma.jpg",
+    "origem": "_brutos/videos/v6-trabalho-em-um-pavimento.mp4 (26,5 s, recorte)",
+    "qualidade": "B",
+    "pessoaIdentificavel": false,
+    "autorizacao": false,
+    "dependeMSantos": false,
+    "alt": "Mãos levam um painel de fôrma entre as peças de madeira da montagem.",
+    "largura": 436,
+    "altura": 454
   },
   {
     "arquivo": "media/equipe/serra-carpintaria.jpg",

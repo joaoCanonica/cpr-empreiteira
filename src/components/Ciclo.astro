@@ -1,0 +1,230 @@
+---
+/**
+ * O ciclo do pavimento: a mesma laje desenhada quatro vezes, lado a lado, sobre um piso contínuo.
+ * Madeira é fôrma, ferrugem é aço, cinza é concreto fresco, preto é concreto pronto.
+ * As fotos entram conforme a autorização; o desenho explica sozinho.
+ */
+import { foto } from '../lib/fotos.ts';
+import { motivoBloqueio } from '../lib/midia.ts';
+import Foto from './Foto.astro';
+
+const PISO = 196;
+const LAJE = 82;
+const PILARES = [54, 246];
+const seq = (de: number, ate: number, passo: number) =>
+  Array.from({ length: Math.floor((ate - de) / passo) + 1 }, (_, i) => de + i * passo);
+
+const esperas = (y: number) => PILARES.map((x) => `M${x - 5} ${y}v-24M${x + 5} ${y}v-24`).join('');
+const escoras = seq(94, 206, 28)
+  .map((x) => `M${x} ${LAJE + 24}V${PISO}`)
+  .join('');
+const ferroLaje = `M8 ${LAJE + 5}H292M8 ${LAJE + 11}H292`;
+const pilhaDePaineis = (x: number) => seq(0, 4, 1).map((i) => ({ x: x + (i % 2) * 3, y: PISO - 7 - i * 7 }));
+
+const etapas = [
+  {
+    nome: 'Pré-montagem',
+    texto: 'As peças são preparadas antes de ir para o lugar: a armação amarrada e os painéis da fôrma.',
+    foto: 'equipe/armacao-pronta.jpg',
+    legenda: 'Pré-montagem: armação amarrada, pronta para ir ao lugar.',
+  },
+  {
+    nome: 'Montagem',
+    texto: 'Fôrma e armação vão para o lugar. Depois vêm a preparação e a conferência.',
+    foto: 'equipe/painel-de-forma.jpg',
+    legenda: 'Montagem: painel de fôrma a caminho do lugar.',
+  },
+  {
+    nome: 'Concretagem',
+    texto: 'O concreto só entra com a conferência feita. Material, equipe e cronograma chegam juntos.',
+    foto: 'obras/square-esquina.jpg',
+    legenda: 'Concretagem: laje concretada no Square, em Porto Belo.',
+  },
+  {
+    nome: 'Desforma',
+    texto: 'A fôrma sai, a laje aparece e a obra é preparada para a sequência. Um andar acima, tudo recomeça.',
+    foto: 'obras/square-desforma-aerea.jpg',
+    legenda: 'Desforma: o Square na etapa seguinte à concretagem.',
+  },
+];
+const fotos = etapas.filter((e) => __SERVIDOR_LOCAL__ || !motivoBloqueio(foto(e.foto)));
+---
+
+<section aria-label="O ciclo de um pavimento">
+  <ol>
+    {
+      etapas.map((e, i) => (
+        <li>
+          <svg viewBox="0 0 300 230" aria-hidden="true">
+            {i === 0 && (
+              <>
+                <path class="aco" d={esperas(PISO)} />
+                {pilhaDePaineis(84).map((p) => (
+                  <rect class="madeira" x={p.x} y={p.y} width="62" height="6" />
+                ))}
+                <path
+                  class="aco"
+                  d={`M168 ${PISO - 8}H232M168 ${PISO - 34}H232${seq(172, 228, 8)
+                    .map((x) => `M${x} ${PISO - 36}v30`)
+                    .join('')}`}
+                />
+              </>
+            )}
+            {(i === 1 || i === 2) && (
+              <>
+                <path class="escora" d={escoras} />
+                {PILARES.map((x) => (
+                  <>
+                    {i === 2 && <rect class="fresco" x={x - 9} y={LAJE + 16} width="18" height={PISO - LAJE - 16} />}
+                    <rect class="madeira" x={x - 15} y={LAJE + 24} width="6" height={PISO - LAJE - 24} />
+                    <rect class="madeira" x={x + 9} y={LAJE + 24} width="6" height={PISO - LAJE - 24} />
+                  </>
+                ))}
+                {i === 1 && <path class="aco" d={PILARES.map((x) => `M${x - 5} ${PISO}V58M${x + 5} ${PISO}V58`).join('')} />}
+                <rect class="madeira" x="0" y={LAJE + 16} width="300" height="8" />
+                <path class="aco" d={ferroLaje} />
+                {i === 2 && (
+                  <>
+                    <path class="fresco" d={`M0 ${LAJE}H176l26 16H0z`} />
+                    <path class="aco" d={esperas(LAJE)} />
+                  </>
+                )}
+              </>
+            )}
+            {i === 3 && (
+              <>
+                <rect class="pronto" x="0" y={LAJE} width="300" height="16" />
+                {PILARES.map((x) => (
+                  <rect class="pronto" x={x - 9} y={LAJE + 16} width="18" height={PISO - LAJE - 16} />
+                ))}
+                {pilhaDePaineis(118).map((p) => (
+                  <rect class="madeira" x={p.x} y={p.y} width="62" height="6" />
+                ))}
+                <path class="aco" d={esperas(LAJE)} />
+              </>
+            )}
+            <rect class="pronto" x="0" y={PISO} width="300" height="16" />
+            {PILARES.map((x) => (
+              <rect class="pronto" x={x - 9} y={PISO + 16} width="18" height="18" />
+            ))}
+          </svg>
+          <h2>{e.nome}</h2>
+          <p>{e.texto}</p>
+        </li>
+      ))
+    }
+  </ol>
+  <p class="nota aviso">Desenho ilustrativo, sem escala.</p>
+  <div class="fotos">
+    {
+      fotos.map((e) => {
+        const { largura, altura } = foto(e.foto);
+        return (
+          <div style={`--p:${(largura / altura).toFixed(3)}`}>
+            <Foto nome={e.foto} sizes={`(max-width: 700px) 92vw, ${Math.round(94 / fotos.length)}vw`} legenda={e.legenda} />
+          </div>
+        );
+      })
+    }
+  </div>
+</section>
+
+<style>
+  section {
+    padding-bottom: var(--secao);
+  }
+  ol {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding: 0;
+    list-style: none;
+  }
+  svg {
+    width: 100%;
+    height: auto;
+  }
+  .pronto {
+    fill: var(--grafite);
+  }
+  .fresco {
+    fill: color-mix(in srgb, var(--cinza) 62%, var(--prancha));
+  }
+  .madeira {
+    fill: var(--madeira);
+    stroke: var(--grafite);
+    stroke-width: 0.8;
+  }
+  .aco {
+    fill: none;
+    stroke: var(--aco);
+    stroke-width: 2.4;
+  }
+  .escora {
+    fill: none;
+    stroke: var(--cinza);
+    stroke-width: 2.4;
+  }
+  h2 {
+    padding: var(--e3) var(--e3) 0 0;
+    font-size: var(--t-h3);
+  }
+  li p {
+    max-width: 21em;
+    padding: var(--e1) var(--e3) 0 0;
+  }
+  /* O desenho vai de borda a borda; só o texto respeita a margem. */
+  li:first-child :is(h2, p) {
+    padding-left: var(--margem);
+  }
+  li:last-child :is(h2, p) {
+    padding-right: var(--margem);
+  }
+  .aviso {
+    padding: var(--e3) var(--margem) 0;
+    color: var(--cinza);
+  }
+  .fotos {
+    display: flex;
+    gap: var(--vao);
+    padding: var(--e5) var(--margem) 0;
+  }
+  /* Larguras na proporção de cada foto: todas ficam da mesma altura. */
+  .fotos > div {
+    flex: var(--p) 1 0;
+    max-width: calc(var(--p) * 454px);
+  }
+  @media (max-width: 1000px) {
+    ol {
+      grid-template-columns: 1fr 1fr;
+      row-gap: var(--e4);
+    }
+    li:nth-child(odd) :is(h2, p) {
+      padding-left: var(--margem);
+    }
+    li:nth-child(even) :is(h2, p) {
+      padding-right: var(--margem);
+    }
+    .fotos {
+      flex-wrap: wrap;
+    }
+    .fotos > div {
+      flex-basis: calc(var(--p) * 230px);
+    }
+  }
+  @media (max-width: 560px) {
+    ol {
+      grid-template-columns: 1fr;
+    }
+    /* A pré-montagem é baixa: tira o vazio acima dela. */
+    li:first-child svg {
+      margin-top: -28vw;
+    }
+    li :is(h2, p) {
+      padding-inline: var(--margem) !important;
+    }
+    .fotos > div {
+      flex: none;
+      width: 100%;
+    }
+  }
+</style>

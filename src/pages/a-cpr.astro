@@ -1,0 +1,206 @@
+---
+// A história depende de historiaAprovada (bloqueante). Sem nome, idade, ano ou foto da sócia até haver autorização.
+import { FOLHA } from '../abertura/modelo.ts';
+import { plantaSvg } from '../abertura/planta.ts';
+import Ficha from '../components/Ficha.astro';
+import Rodape from '../components/Rodape.astro';
+import Topo from '../components/Topo.astro';
+import { publico } from '../config/campo.ts';
+import { empresa } from '../config/empresa.ts';
+import Base from '../layouts/Base.astro';
+
+const e = publico(empresa.endereco);
+const email = publico(empresa.email);
+const instagram = publico(empresa.instagram);
+const video = publico(empresa.videoEntrevista);
+const dados = [
+  { nome: 'Razão social', valor: publico(empresa.razaoSocial) },
+  { nome: 'CNPJ', valor: publico(empresa.cnpj) },
+  { nome: 'Sede', valor: e && `${e.rua}, ${e.bairro}, ${e.cidade}/${e.uf}, ${e.cep}` },
+  { nome: 'O que executa', valor: 'Estrutura de concreto armado de edifícios, da fundação à última laje' },
+  { nome: 'Onde atende', valor: 'Porto Belo e Itapema, em Santa Catarina' },
+  { nome: 'Responsável técnico', valor: publico(empresa.responsavelTecnico) },
+  { nome: 'E-mail', valor: email, href: `mailto:${email}` },
+  { nome: 'Instagram', valor: instagram && `@${instagram}`, href: `https://www.instagram.com/${instagram}/` },
+].filter((d) => d.valor);
+---
+
+<Base
+  titulo="A CPR: a história e os dados da empresa | CPR Empreiteira"
+  descricao="A menina que pedia para ir à obra com o pai hoje toca a CPR, empreiteira de estrutura de concreto armado que nasce de mais de 20 anos de canteiro."
+>
+  <Topo slot="topo" />
+  <article class="grade">
+    <h1>A menina que pedia para ir à obra</h1>
+    <div class="texto">
+      <p>Quando criança, ela pedia para o pai levá-la à obra.</p>
+      <p>
+        Na primeira visita, o que mais chamou a atenção foi o projeto. Estava aberto no meio da laje, com todos em volta.
+      </p>
+      <p>Ela se agachou para olhar. Era criança e não entendia.</p>
+      <blockquote>
+        <p>“Para mim, era só um desenho.”</p>
+      </blockquote>
+      <p>Hoje ela toca a CPR, que nasce de mais de 20 anos de canteiro.</p>
+      <p>E o desenho aberto na laje vira espaço onde famílias vão viver suas histórias.</p>
+    </div>
+    <figure>
+      <div class="planta" style={`aspect-ratio:${FOLHA.largura}/${FOLHA.altura}`} aria-hidden="true" set:html={plantaSvg()} />
+      <figcaption class="nota">Planta ilustrativa. Não reproduz o projeto de uma obra.</figcaption>
+    </figure>
+  </article>
+
+  {
+    video && (
+      <section class="video escuro">
+        <h2>Nas palavras dela</h2>
+        <video src={`/${video}`} controls preload="metadata" playsinline />
+      </section>
+    )
+  }
+  {
+    !video && __SERVIDOR_LOCAL__ && (
+      <section class="video escuro">
+        <p>Espaço do vídeo da entrevista de 14/12. Aparece quando videoEntrevista for confirmado. Só visível em localhost.</p>
+      </section>
+    )
+  }
+
+  <section class="dados grade">
+    <h2>Dados da empresa</h2>
+    <table>
+      <tbody>
+        {
+          dados.map((d) => (
+            <tr>
+              <th scope="row">{d.nome}</th>
+              <td>{d.href ? <a href={d.href}>{d.valor}</a> : d.valor}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </section>
+  <Ficha />
+  <Rodape slot="rodape" />
+</Base>
+
+<style>
+  article {
+    row-gap: var(--e5);
+    padding-block: var(--e4) var(--secao);
+  }
+  h1 {
+    grid-column: 1 / 11;
+  }
+  .texto {
+    grid-column: 1 / 7;
+    font-size: clamp(1.25rem, 1.05rem + 0.8vw, 1.75rem);
+    line-height: 1.45;
+  }
+  .texto > p + p,
+  blockquote + p {
+    margin-top: 1.4em;
+  }
+  .texto p {
+    max-width: 24em;
+  }
+  blockquote {
+    margin-inline: 0;
+    margin-block: 0.9em;
+    color: var(--uniforme);
+    font: 640 var(--t-h2) / 0.98 var(--titulo);
+    font-stretch: 78%;
+    letter-spacing: -0.012em;
+    text-wrap: balance;
+  }
+  blockquote p {
+    max-width: 8em !important;
+    text-wrap: inherit;
+  }
+  figure {
+    grid-column: 7 / -1;
+    position: sticky;
+    top: var(--e3);
+    align-self: start;
+    justify-self: end;
+    width: min(100%, 100svh);
+  }
+  .planta :global(svg) {
+    width: 100%;
+    height: 100%;
+  }
+  .planta :global(text) {
+    fill: currentColor;
+    stroke: none;
+    font-family: var(--titulo);
+    font-weight: 640;
+    font-stretch: 78%;
+  }
+  figcaption {
+    margin-top: var(--e1);
+    color: var(--cinza);
+  }
+  .video {
+    display: grid;
+    gap: var(--e4);
+    justify-items: center;
+    padding: var(--secao) var(--margem);
+  }
+  video {
+    max-height: 86svh;
+  }
+  .dados {
+    row-gap: var(--e4);
+    padding-bottom: var(--secao);
+  }
+  .dados h2 {
+    grid-column: 1 / 6;
+  }
+  table {
+    grid-column: 6 / -1;
+    width: 100%;
+    border-collapse: collapse;
+  }
+  tr {
+    border-top: var(--fio);
+  }
+  th,
+  td {
+    padding: 0.9em 0;
+    text-align: left;
+    vertical-align: top;
+  }
+  th {
+    width: 11em;
+    padding-right: 1.5em;
+    font-weight: 600;
+  }
+  td {
+    overflow-wrap: anywhere;
+  }
+  @media (max-width: 900px) {
+    article > *,
+    .dados > * {
+      grid-column: 1 / -1 !important;
+    }
+    figure {
+      position: static;
+      grid-row: 2;
+      width: 100%;
+    }
+  }
+  @media (max-width: 480px) {
+    th,
+    td {
+      display: block;
+      width: auto;
+    }
+    th {
+      padding-block: 0.9em 0;
+    }
+    td {
+      padding-top: 0.1em;
+    }
+  }
+</style>

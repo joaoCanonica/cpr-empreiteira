@@ -1,0 +1,143 @@
+---
+// Textos reescritos a partir das falas dos vídeos de 18/11 (perguntas), planejamento, gestão e pavimento.
+import Ciclo from '../components/Ciclo.astro';
+import ErroQueSobe from '../components/ErroQueSobe.astro';
+import Ficha from '../components/Ficha.astro';
+import Rodape from '../components/Rodape.astro';
+import Topo from '../components/Topo.astro';
+import Base from '../layouts/Base.astro';
+
+const perguntas = [
+  {
+    p: 'O que a CPR faz exatamente?',
+    r: 'É uma empreiteira de mão de obra que executa a estrutura de concreto armado. Acompanha a obra desde o começo, na fundação e na locação das estacas, e sobe a estrutura até o final.',
+  },
+  {
+    p: 'Por que só focar na estrutura?',
+    r: 'Porque a estrutura é a base de tudo. É o que sustenta o empreendimento, e nela não existe espaço para improviso. Quem se especializa planeja mais, controla mais e executa com mais segurança.',
+  },
+  {
+    p: 'Qual é o maior desafio na execução da estrutura?',
+    r: 'Fazer tudo andar junto: material, equipe, cronograma e concretagem. Dentro de uma obra não dá para pensar só no que está acontecendo hoje. É preciso estar sempre uns passos à frente.',
+  },
+  {
+    p: 'Como vocês garantem a qualidade?',
+    r: 'Com controle e planejamento. Em estrutura, um erro não pode ser tratado como algo aceitável. Por isso a equipe acompanha, revisa e faz as vistorias necessárias antes de seguir para a próxima etapa.',
+  },
+];
+---
+
+<Base
+  titulo="Como a CPR executa a estrutura: o ciclo de cada pavimento | CPR"
+  descricao="Pré-montagem, montagem, concretagem e desforma: como a CPR executa cada pavimento, o que confere antes de concretar e como organiza equipes e frentes."
+>
+  <Topo slot="topo" />
+  <div class="titulo">
+    <h1>Uma laje, quatro etapas.</h1>
+    <p class="abre">
+      São semanas de trabalho com várias pessoas na mesma laje, dia após dia. Somando tudo, centenas de horas para um
+      único pavimento.
+    </p>
+  </div>
+  <Ciclo />
+
+  <div class="papel">
+    <ErroQueSobe titulo="Conferir também é executar">
+      Um erro na estrutura nem sempre aparece na hora. Uma viga ou um pilar fora de medida, se for concretado, atrapalha
+      os próximos passos da obra.
+    </ErroQueSobe>
+  </div>
+
+  <section class="gestao escuro grade">
+    <h2>A obra começa no escritório</h2>
+    <div>
+      <p class="abre">
+        É lá que a CPR organiza as etapas, monta o cronograma e dimensiona as equipes. E isso não termina quando a obra
+        começa: acontece todos os dias.
+      </p>
+      <p class="abre">
+        Quando surge um imprevisto no canteiro, a CPR realoca equipes, ajusta a força de trabalho e reorganiza as
+        frentes. O trabalho continua.
+      </p>
+      <p class="fecho"><span>Imprevisto sempre vai acontecer.</span> <span>O que não pode faltar é planejamento.</span></p>
+    </div>
+  </section>
+
+  <section class="perguntas grade">
+    <h2>Quatro perguntas que a CPR mais ouve</h2>
+    <dl>
+      {
+        perguntas.map(({ p, r }) => (
+          <div>
+            <dt>{p}</dt>
+            <dd>{r}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </section>
+  <Ficha />
+  <Rodape slot="rodape" />
+</Base>
+
+<style>
+  .titulo {
+    padding: var(--e4) var(--margem) var(--e5);
+  }
+  .titulo p {
+    max-width: 30em;
+    margin-top: var(--e2);
+  }
+  .papel {
+    --prancha: var(--papel);
+    background: var(--papel);
+  }
+  .gestao,
+  .perguntas {
+    padding-block: var(--secao);
+    row-gap: var(--e4);
+  }
+  .gestao h2 {
+    grid-column: 1 / 7;
+    font-size: var(--t-h1);
+  }
+  .gestao div {
+    grid-column: 7 / -1;
+    align-self: end;
+  }
+  .gestao p + p {
+    margin-top: var(--e3);
+  }
+  .fecho {
+    font: 640 var(--t-h3) / 1.05 var(--titulo);
+    font-stretch: 78%;
+    text-wrap: balance;
+  }
+  .fecho span {
+    display: block;
+  }
+  .perguntas h2 {
+    grid-column: 1 / 6;
+  }
+  dl {
+    grid-column: 6 / -1;
+  }
+  dl div {
+    padding-block: var(--e3);
+    border-top: var(--fio);
+  }
+  dt {
+    font: 640 var(--t-h3) / 1.05 var(--titulo);
+    font-stretch: 78%;
+  }
+  dd {
+    max-width: 35em;
+    margin-top: var(--e1);
+  }
+  @media (max-width: 900px) {
+    .gestao > *,
+    .perguntas > * {
+      grid-column: 1 / -1 !important;
+    }
+  }
+</style>

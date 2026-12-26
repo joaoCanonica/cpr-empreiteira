@@ -6,6 +6,11 @@
  */
 import { ESCALA, EXEMPLO, MAXIMO, recado } from '../lib/desvio.ts';
 
+interface Props {
+  titulo?: string;
+}
+const { titulo = 'O erro que sobe' } = Astro.props;
+
 const ANDARES = 8;
 const PE = 46;
 const TERRA = 402;
@@ -24,9 +29,9 @@ const conferencia = ['Medida', 'Fôrma limpa', 'Segurança', 'Liberação'];
 
 <section id="erro-que-sobe" class="grade" data-erro>
   <div class="texto">
-    <h2>O erro que sobe</h2>
+    <h2>{titulo}</h2>
     <p class="abre">
-      Uma viga ou um pilar fora de medida, se for concretado, atrapalha todos os passos seguintes.
+      <slot>Uma viga ou um pilar fora de medida, se for concretado, atrapalha todos os passos seguintes.</slot>
       {' '}<span class="convite" hidden>Tire o pilar do lugar e veja.</span>
     </p>
   </div>
