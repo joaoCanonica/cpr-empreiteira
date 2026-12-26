@@ -18,9 +18,11 @@ const instagram = publico(empresa.instagram);
     <img src="/media/brand/cpr-horizontal.svg" alt="CPR Empreiteira" width="218" height="56" />
   </header>
 
-  <h1>Estrutura de concreto armado, da fundação à última laje.</h1>
-  <p>A CPR executa só a estrutura do edifício. Atende Porto Belo e Itapema.</p>
-  <a class="botao" href={link.href}>{link.rotulo}</a>
+  <section>
+    <h1>Estrutura de concreto armado, da fundação à última laje.</h1>
+    <p>A CPR executa só a estrutura do edifício. Atende Porto Belo e Itapema.</p>
+    <a class="botao" href={link.href}>{link.rotulo}</a>
+  </section>
 
   <footer slot="rodape">
     <p>{publico(empresa.razaoSocial)} · CNPJ {publico(empresa.cnpj)}</p>
@@ -38,15 +40,14 @@ const instagram = publico(empresa.instagram);
 <style>
   header,
   footer,
-  main {
+  section {
     padding: clamp(18px, 3vw, 36px) var(--margem);
   }
   header img {
     display: block;
   }
-  main {
+  section {
     min-height: 60vh;
-    outline: none;
   }
   h1 {
     max-width: 16ch;

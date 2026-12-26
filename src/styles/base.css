@@ -25,6 +25,9 @@ a {
   outline: 3px solid var(--uniforme);
   outline-offset: 3px;
 }
+main:focus {
+  outline: none;
+}
 .pular {
   position: absolute;
   z-index: 10;
