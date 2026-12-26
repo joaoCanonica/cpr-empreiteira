@@ -1,0 +1,139 @@
+---
+/** O que a CPR faz no imprevisto, em desenho: a frente para, a equipe vai para a outra e volta. */
+---
+
+<figure>
+  <div
+    class="quadro"
+    role="img"
+    aria-label="Duas frentes de trabalho ao longo do tempo. Um imprevisto para a frente 1. A equipe A vai para a frente 2 e trabalha com a equipe B. Quando a frente 1 é liberada, a equipe A volta."
+  >
+    <span class="nome f1">Frente 1</span>
+    <span class="bloco a f1 t1">Equipe A</span>
+    <span class="bloco parada f1 t2">Imprevisto</span>
+    <span class="bloco a f1 t3">Equipe A</span>
+    <span class="nome f2">Frente 2</span>
+    <span class="bloco f2 t1">Equipe B</span>
+    <span class="f2 t2 junto"><span class="bloco a">Equipe A</span><span class="bloco">Equipe B</span></span>
+    <span class="bloco f2 t3">Equipe B</span>
+    <svg class="vai" viewBox="0 0 20 40" preserveAspectRatio="none"><path d="M10 0V38M4 30l6 8 6-8" /></svg>
+    <svg class="volta" viewBox="0 0 20 40" preserveAspectRatio="none"><path d="M10 40V2M4 10l6-8 6 8" /></svg>
+  </div>
+  <figcaption class="nota">Quadro ilustrativo. O tempo corre da esquerda para a direita.</figcaption>
+</figure>
+
+<style>
+  .quadro {
+    display: grid;
+    grid-template-columns: auto 1.2fr 1fr 1.2fr;
+    grid-template-rows: auto 40px auto;
+    column-gap: 6px;
+  }
+  .nome {
+    grid-column: 1;
+    align-self: center;
+    padding-right: var(--e3);
+    font-weight: 600;
+  }
+  .f1 {
+    grid-row: 1;
+  }
+  .f2 {
+    grid-row: 3;
+  }
+  .t1 {
+    grid-column: 2;
+  }
+  .t2 {
+    grid-column: 3;
+  }
+  .t3 {
+    grid-column: 4;
+  }
+  .bloco {
+    display: flex;
+    align-items: center;
+    min-height: 64px;
+    padding: 0.4em 0.9em;
+    border: 1px solid var(--papel);
+    font-weight: 600;
+  }
+  .a {
+    border-color: var(--uniforme);
+    background: var(--uniforme);
+    color: var(--papel);
+  }
+  .parada {
+    border-style: dashed;
+    font-weight: 400;
+  }
+  .junto {
+    display: grid;
+    gap: 6px;
+  }
+  .junto .bloco {
+    min-height: 0;
+  }
+  .f2.bloco,
+  .junto {
+    min-height: 96px;
+  }
+  svg {
+    grid-row: 2;
+    grid-column: 3;
+    width: 20px;
+    height: 40px;
+    fill: none;
+    stroke: var(--papel);
+    stroke-width: 1.5;
+  }
+  .vai {
+    justify-self: start;
+    margin-left: 14px;
+  }
+  .volta {
+    justify-self: end;
+    margin-right: 14px;
+  }
+  figcaption {
+    margin-top: var(--e2);
+  }
+  @media (max-width: 640px) {
+    .quadro {
+      grid-template-columns: 1fr 1fr 1fr;
+      grid-template-rows: auto auto 40px auto auto;
+      column-gap: 4px;
+    }
+    .nome {
+      grid-column: 1 / -1;
+      padding-bottom: 0.4em;
+    }
+    .nome.f2 {
+      grid-row: 5;
+      padding: 0.4em 0 0;
+    }
+    .bloco.f1 {
+      grid-row: 2;
+    }
+    .f2:not(.nome) {
+      grid-row: 4;
+    }
+    .t1 {
+      grid-column: 1;
+    }
+    .t2,
+    svg {
+      grid-column: 2;
+    }
+    .t3 {
+      grid-column: 3;
+    }
+    svg {
+      grid-row: 3;
+    }
+    .bloco {
+      padding-inline: 0.5em;
+      font-size: var(--t-nota);
+    }
+  }
+</style>

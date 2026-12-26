@@ -3,14 +3,14 @@ import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { AstroIntegration } from 'astro';
 import { motivoBloqueio, type Midia } from '../src/lib/midia.ts';
-import { proibidas } from '../src/lib/proibidas.ts';
+import { verificar } from '../scripts/verdade.mjs';
 import { bloqueantes, pendencias } from '../src/lib/pendencias.ts';
 
 /**
  * 1. Produção não sai com bloqueante. Prévia sai e lista as pendências.
  * 2. public/ é copiado inteiro para dist/: aqui sai tudo que o manifest não libera, para que
  *    foto sem autorização não fique acessível nem pela URL direta.
- * 3. Nenhum build sai com palavra da lista proibida.
+ * 3. O que sobrou passa por scripts/verdade.mjs: qualquer regra quebrada derruba o build.
  */
 export function verdade(): AstroIntegration {
   let raiz: URL;
@@ -60,14 +60,8 @@ export function verdade(): AstroIntegration {
           }
         }
 
-        const erros: string[] = [];
-        for (const nome of await readdir(dist, { recursive: true })) {
-          if (!/\.(html|txt|md|xml|json)$/.test(nome)) continue;
-          for (const { trecho, motivo } of proibidas(await readFile(join(dist, nome), 'utf8'))) {
-            erros.push(`  - ${nome}: "${trecho}" (${motivo})`);
-          }
-        }
-        if (erros.length > 0) throw new Error(['Texto proibido no site:', ...erros].join('\n'));
+        const erros = await verificar({ raiz: fileURLToPath(raiz), dist });
+        if (erros.length > 0) throw new Error(['Fora das regras de CLAUDE.md:', ...erros.map((e) => `  - ${e}`)].join('\n'));
       },
     },
   };

@@ -11,3 +11,4 @@ pnpm dev
 - **Liberar uma foto com pessoa:** com a autorização por escrito em mãos, marque `"autorizacao": true` em `media.manifest.json`.
 - **Foto nova:** coloque em `public/media`, rode `pnpm midia` e preencha a entrada. Ela entra bloqueada.
 - **Prévia:** `pnpm build:dev` (sai com `noindex`). **Produção:** `pnpm build` (falha enquanto houver bloqueante).
+- **Conferir as regras:** todo build termina em `scripts/verdade.mjs` e falha com texto proibido, foto sem autorização, 3D sem aviso ou contato fora do lugar. Último QA em `docs/QA.md`.

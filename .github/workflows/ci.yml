@@ -16,5 +16,5 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm test
-      # A prévia também passa pela lista de palavras proibidas (integracoes/verdade.ts).
+      # Todo build termina em scripts/verdade.mjs.
       - run: pnpm build:dev

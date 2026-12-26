@@ -1,5 +1,6 @@
 ---
 // Textos reescritos a partir das falas dos vídeos de 18/11 (perguntas), planejamento, gestão e pavimento.
+import Frentes from '../components/Frentes.astro';
 import Ciclo from '../components/Ciclo.astro';
 import ErroQueSobe from '../components/ErroQueSobe.astro';
 import Ficha from '../components/Ficha.astro';
@@ -46,6 +47,7 @@ import { perguntas as faq } from '../lib/schema.ts';
       </p>
       <p class="fecho"><span>Imprevisto sempre vai acontecer.</span> <span>O que não pode faltar é planejamento.</span></p>
     </div>
+    <div class="quadro"><Frentes /></div>
   </section>
 
   <section class="perguntas grade">
@@ -89,6 +91,10 @@ import { perguntas as faq } from '../lib/schema.ts';
   .gestao div {
     grid-column: 7 / -1;
     align-self: end;
+  }
+  .gestao .quadro {
+    grid-column: 1 / -1;
+    margin-top: var(--e3);
   }
   .gestao p + p {
     margin-top: var(--e3);
