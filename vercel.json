@@ -1,0 +1,6 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "astro",
+  "buildCommand": "if [ \"$VERCEL_ENV\" = production ]; then pnpm build; else pnpm build:dev; fi",
+  "outputDirectory": "dist"
+}
