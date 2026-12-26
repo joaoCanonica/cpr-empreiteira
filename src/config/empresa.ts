@@ -23,6 +23,10 @@ export interface Empresa {
   dominio: Campo<string>;
   /** Entrevista de 14/12, original sem marca do Instagram. Caminho a partir de public/, também no media.manifest.json. */
   videoEntrevista: Campo<string>;
+  /** A CPR quer receber currículos pelo site. Sem isto, /trabalhe não existe. */
+  recebeCurriculos: Campo<true>;
+  /** Prazo de guarda dos dados dos formulários. Ex.: '12 meses' */
+  prazoDeGuarda: Campo<string>;
   /** Autorização escrita para citar e mostrar Vega e Square. */
   autorizacaoMSantos: Campo<true>;
   /** Aprovação da história e da frase "era só um desenho". */
@@ -43,6 +47,8 @@ export const empresa: Empresa = {
   socia: { v: null, s: 'aviso' },
   dominio: { v: null, s: 'aviso' },
   videoEntrevista: { v: null, s: 'aviso' },
+  recebeCurriculos: { v: null, s: 'aviso' },
+  prazoDeGuarda: { v: null, s: 'aviso' },
   autorizacaoMSantos: { v: null, s: 'bloqueante' },
   historiaAprovada: { v: null, s: 'bloqueante' },
 };
@@ -59,6 +65,8 @@ export const oQuePedir: Record<keyof Empresa, string> = {
   socia: 'Autorização para citar o nome da sócia',
   dominio: 'Domínio do site',
   videoEntrevista: 'Vídeo original da entrevista de 14/12 e autorização de imagem',
+  recebeCurriculos: 'Confirmar se quer receber currículos pelo site e quem vai ler',
+  prazoDeGuarda: 'Por quanto tempo guardar os dados recebidos pelos formulários',
   autorizacaoMSantos: 'Autorização da M. Santos para citar e mostrar Vega e Square',
   historiaAprovada: 'Aprovação da história e da frase "era só um desenho"',
 };

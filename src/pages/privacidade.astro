@@ -1,0 +1,95 @@
+---
+import Rodape from '../components/Rodape.astro';
+import Topo from '../components/Topo.astro';
+import { publico } from '../config/campo.ts';
+import { empresa } from '../config/empresa.ts';
+import Base from '../layouts/Base.astro';
+import { linkEmail } from '../lib/contato.ts';
+import { trabalheAberto } from '../lib/paginas.ts';
+
+const prazo = publico(empresa.prazoDeGuarda);
+const email = publico(empresa.email);
+---
+
+<Base
+  titulo="Privacidade: como a CPR trata os seus dados | CPR Empreiteira"
+  descricao="Quais dados os formulários do site pedem, para que servem, quem recebe e como pedir a exclusão."
+>
+  <Topo slot="topo" />
+  <div class="grade">
+    <h1>Privacidade</h1>
+    <div class="texto">
+      <p class="abre">O site só usa o que você escreve nos formulários, e só para responder ao que você pediu.</p>
+
+      <h2>Quem é responsável</h2>
+      <p>{publico(empresa.razaoSocial)}, CNPJ {publico(empresa.cnpj)}.</p>
+
+      <h2>O que pedimos e para quê</h2>
+      <p>
+        <strong>Ficha da obra:</strong> cidade, pavimentos, etapa, início previsto, link do projeto, nome, empresa e
+        contato. Serve para conversar sobre a execução da estrutura da sua obra, a seu pedido.
+      </p>
+      {
+        trabalheAberto && (
+          <p>
+            <strong>Trabalhe na CPR:</strong> função, nome, cidade, telefone e experiência. Serve para falar com você
+            sobre vagas na CPR.
+          </p>
+        )
+      }
+
+      <h2>Quem recebe</h2>
+      <p>
+        A mensagem chega ao e-mail da CPR. No caminho, passa pela hospedagem do site e por um serviço de envio de
+        e-mail, que podem ficar fora do Brasil. Não vendemos os seus dados nem os usamos para propaganda.
+      </p>
+      <p>
+        O endereço de rede (IP) é usado por alguns minutos para impedir envio em massa. Ele não vai junto com a sua
+        mensagem.
+      </p>
+
+      <h2>Por quanto tempo</h2>
+      {prazo && <p>Guardamos os dados por {prazo}. Depois disso, apagamos.</p>}
+      {!prazo && <p>Guardamos enquanto forem necessários para tratar do seu pedido. Você pode pedir a exclusão antes.</p>}
+      <p>
+        Enquanto você preenche, o rascunho fica guardado só no seu navegador. Ele some quando o envio dá certo ou quando
+        você fecha a aba.
+      </p>
+
+      <h2>Ver, corrigir ou apagar</h2>
+      <p>
+        Escreva para <a href={linkEmail()}>{email}</a> e diga o que precisa. A Lei Geral de Proteção de Dados garante a
+        você o direito de saber o que temos, corrigir e pedir a exclusão.
+      </p>
+    </div>
+  </div>
+  <Rodape slot="rodape" />
+</Base>
+
+<style>
+  .grade {
+    row-gap: var(--e4);
+    padding-block: var(--e4) var(--secao);
+  }
+  h1 {
+    grid-column: 1 / -1;
+  }
+  .texto {
+    grid-column: 1 / 9;
+  }
+  h2 {
+    margin: var(--e4) 0 var(--e1);
+    font-size: var(--t-h3);
+  }
+  p + p {
+    margin-top: var(--e2);
+  }
+  a {
+    overflow-wrap: anywhere;
+  }
+  @media (max-width: 800px) {
+    .texto {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

@@ -17,6 +17,15 @@ export default defineConfig({
           injectRoute({ pattern: '/_estilo', entrypoint: './src/estilo/Estilo.astro' }),
       },
     },
+    {
+      name: 'cpr:trabalhe',
+      hooks: {
+        'astro:config:setup': ({ injectRoute }) => {
+          if (publico(empresa.recebeCurriculos))
+            injectRoute({ pattern: '/trabalhe', entrypoint: './src/condicional/Trabalhe.astro' });
+        },
+      },
+    },
   ],
   devToolbar: { enabled: false },
 });

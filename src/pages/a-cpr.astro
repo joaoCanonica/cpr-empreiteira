@@ -8,6 +8,7 @@ import Topo from '../components/Topo.astro';
 import { publico } from '../config/campo.ts';
 import { empresa } from '../config/empresa.ts';
 import Base from '../layouts/Base.astro';
+import { linkEmail } from '../lib/contato.ts';
 
 const e = publico(empresa.endereco);
 const email = publico(empresa.email);
@@ -20,7 +21,7 @@ const dados = [
   { nome: 'O que executa', valor: 'Estrutura de concreto armado de edifícios, da fundação à última laje' },
   { nome: 'Onde atende', valor: 'Porto Belo e Itapema, em Santa Catarina' },
   { nome: 'Responsável técnico', valor: publico(empresa.responsavelTecnico) },
-  { nome: 'E-mail', valor: email, href: `mailto:${email}` },
+  { nome: 'E-mail', valor: email, href: linkEmail() },
   { nome: 'Instagram', valor: instagram && `@${instagram}`, href: `https://www.instagram.com/${instagram}/` },
 ].filter((d) => d.valor);
 ---

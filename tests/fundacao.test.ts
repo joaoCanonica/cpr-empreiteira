@@ -20,12 +20,12 @@ test('confirmar um bloqueante tira da lista', () => {
   assert.ok(bloqueantes(liberada).every((p) => p.campo !== 'autorizacaoMSantos'));
 });
 
-test('contato: WhatsApp só quando confirmado, senão e-mail', () => {
+test('contato: WhatsApp só quando confirmado, senão Ficha da Obra', () => {
   const numero = '5547999999999';
-  const email = contato('obra', { ...empresa, whatsapp: { v: numero, s: 'aviso' } });
-  assert.equal(email.canal, 'email');
-  assert.equal(email.href, 'mailto:cpr.empconstrucao@gmail.com?subject=Estrutura%20da%20minha%20obra');
-  const zap = contato('obra', { ...empresa, whatsapp: { v: numero, s: 'confirmado' } });
+  const ficha = contato({ ...empresa, whatsapp: { v: numero, s: 'aviso' } });
+  assert.equal(ficha.canal, 'ficha');
+  assert.equal(ficha.href, '/contato/');
+  const zap = contato({ ...empresa, whatsapp: { v: numero, s: 'confirmado' } });
   assert.equal(zap.canal, 'whatsapp');
   assert.ok(zap.href.startsWith(`https://wa.me/${numero}?text=`));
 });

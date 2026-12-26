@@ -1,19 +1,8 @@
 import { publico } from '../config/campo.ts';
 import { empresa, type Empresa } from '../config/empresa.ts';
 
-export type Contexto = 'obra' | 'ficha' | 'trabalho';
-
-const mensagens: Record<Contexto, { assunto: string; texto: string }> = {
-  obra: { assunto: 'Estrutura da minha obra', texto: 'Olá. Quero falar sobre a estrutura de uma obra.' },
-  ficha: {
-    assunto: 'Estrutura da minha obra',
-    texto: 'Cidade:\nPavimentos:\nEtapa da obra:\nInício previsto:\nLink do projeto:\n\nNome e empresa:\n',
-  },
-  trabalho: { assunto: 'Quero trabalhar na CPR', texto: 'Olá. Quero trabalhar na CPR.' },
-};
-
 export interface LinkContato {
-  canal: 'whatsapp' | 'email';
+  canal: 'whatsapp' | 'ficha';
   href: string;
   rotulo: string;
   /** Para o topo da página. */
@@ -22,30 +11,23 @@ export interface LinkContato {
 
 /**
  * Único lugar do site que monta mailto: e wa.me.
- * WhatsApp confirmado no config: o site inteiro usa WhatsApp. Senão, e-mail.
+ * WhatsApp confirmado no config: os botões do site usam WhatsApp. Senão, levam à Ficha da Obra.
  */
-export function contato(contexto: Contexto = 'obra', dados: Empresa = empresa): LinkContato {
-  const { assunto, texto } = mensagens[contexto];
-
+export function contato(dados: Empresa = empresa): LinkContato {
   const whatsapp = publico(dados.whatsapp);
   if (whatsapp) {
     return {
       canal: 'whatsapp',
-      href: `https://wa.me/${whatsapp}?text=${encodeURIComponent(texto)}`,
+      href: `https://wa.me/${whatsapp}?text=${encodeURIComponent('Olá. Quero falar sobre a estrutura de uma obra.')}`,
       rotulo: 'Falar no WhatsApp',
       rotuloCurto: 'WhatsApp',
     };
   }
+  return { canal: 'ficha', href: '/contato/', rotulo: 'Mandar a minha obra', rotuloCurto: 'Mandar obra' };
+}
 
+export function linkEmail(dados: Empresa = empresa): string {
   const email = publico(dados.email);
-  if (!email) throw new Error('Nenhum canal de contato confirmado em src/config/empresa.ts');
-  return {
-    canal: 'email',
-    href:
-      `mailto:${email}?subject=${encodeURIComponent(assunto)}` +
-      // quebra de linha em mailto: é CRLF (RFC 6068)
-      (contexto === 'ficha' ? `&body=${encodeURIComponent(texto.replaceAll('\n', '\r\n'))}` : ''),
-    rotulo: contexto === 'trabalho' ? 'Escrever por e-mail' : 'Enviar projeto por e-mail',
-    rotuloCurto: contexto === 'trabalho' ? 'Escrever' : 'Enviar projeto',
-  };
+  if (!email) throw new Error('E-mail não confirmado em src/config/empresa.ts');
+  return `mailto:${email}`;
 }

@@ -1,8 +1,6 @@
 import assert from 'node:assert/strict';
 import { readdir, readFile } from 'node:fs/promises';
 import { test } from 'node:test';
-import { empresa } from '../src/config/empresa.ts';
-import { contato } from '../src/lib/contato.ts';
 import { corte } from '../src/lib/corte.ts';
 import { proibidas } from '../src/lib/proibidas.ts';
 
@@ -27,10 +25,4 @@ test('corte: total desconhecido leva linha de ruptura', () => {
   assert.doesNotMatch(corte(2, 26).svg, /class="fino"/);
   assert.match(corte(1, null).svg, /class="fino"/);
   assert.ok(corte(2, 26).altura > corte(1, null).altura);
-});
-
-test('ficha por e-mail já abre com os campos', () => {
-  const { href } = contato('ficha', { ...empresa, whatsapp: { v: null, s: 'aviso' } });
-  const corpo = new URL(href).searchParams.get('body')!;
-  for (const c of ['Cidade:', 'Pavimentos:', 'Link do projeto:']) assert.ok(corpo.includes(c));
 });

@@ -1,0 +1,56 @@
+---
+import FichaObra from '../components/FichaObra.astro';
+import Rodape from '../components/Rodape.astro';
+import Topo from '../components/Topo.astro';
+import { publico } from '../config/campo.ts';
+import { empresa } from '../config/empresa.ts';
+import Base from '../layouts/Base.astro';
+import { contato, linkEmail } from '../lib/contato.ts';
+import { trabalheAberto } from '../lib/paginas.ts';
+
+const instagram = publico(empresa.instagram);
+const { canal, href, rotulo } = contato();
+---
+
+<Base
+  titulo="Mande a sua obra: ficha para estrutura de concreto armado | CPR"
+  descricao="Informe cidade, pavimentos, etapa e início previsto da obra. A CPR executa estrutura de concreto armado e atende Porto Belo e Itapema."
+>
+  <Topo slot="topo" />
+  <FichaObra nivel={1}>
+    <div class="direto">
+      <h2>Prefere falar direto?</h2>
+      <ul>
+        {canal === 'whatsapp' && <li><a {href}>{rotulo}</a></li>}
+        <li><a href={linkEmail()}>{publico(empresa.email)}</a></li>
+        {instagram && <li><a href={`https://www.instagram.com/${instagram}/`}>Instagram @{instagram}</a></li>}
+      </ul>
+      {trabalheAberto && <p>Procura trabalho em obra? <a href="/trabalhe/">O cadastro é em outra página</a>.</p>}
+    </div>
+  </FichaObra>
+  <Rodape slot="rodape" />
+</Base>
+
+<style>
+  .direto {
+    margin-top: var(--e5);
+    padding-top: var(--e3);
+    border-top: var(--fio);
+  }
+  h2 {
+    font-size: var(--t-h3);
+  }
+  ul {
+    padding: 0;
+    margin-top: var(--e1);
+    list-style: none;
+  }
+  li a {
+    display: inline-block;
+    padding-block: 0.5em;
+    overflow-wrap: anywhere;
+  }
+  p {
+    margin-top: var(--e2);
+  }
+</style>

@@ -1,0 +1,220 @@
+---
+/** Moldura comum dos dois formulários: envio, falha, sucesso, isca e aviso de privacidade. */
+import { linkEmail } from '../lib/contato.ts';
+import { ISCA, type Tipo } from '../lib/ficha.ts';
+
+interface Props {
+  tipo: Tipo;
+  botao: string;
+  sucesso: string;
+  finalidade: string;
+  /** Uma pergunta por vez no celular. */
+  passos?: boolean;
+}
+const { tipo, botao, sucesso, finalidade, passos = false } = Astro.props;
+---
+
+<div class="formulario">
+  <form action="/api/enviar" method="post" data-tipo={tipo}>
+    <input type="hidden" name="tipo" value={tipo} />
+    <div class="isca" aria-hidden="true">
+      <label>Deixe em branco <input type="text" name={ISCA} tabindex="-1" autocomplete="off" /></label>
+    </div>
+    <p class="conta nota"></p>
+    <slot />
+    <div class="acoes">
+      {passos && <button type="button" class="voltar" hidden>Voltar</button>}
+      <button type="submit">{botao}</button>
+    </div>
+    <p class="nota privacidade">{finalidade} <a href="/privacidade/">Como tratamos os seus dados</a>.</p>
+    <div class="falha" role="alert" tabindex="-1" data-email={linkEmail()} hidden>
+      <p><strong>Não deu para enviar daqui.</strong> Nada se perdeu: abrimos o seu e-mail com tudo preenchido, é só enviar. Se ele não abrir, copie os dados.</p>
+      <p>
+        <a href={linkEmail()}>Abrir o e-mail de novo</a>
+        <button type="button">Copiar os dados</button>
+      </p>
+    </div>
+  </form>
+  <div class="sucesso" role="status" tabindex="-1" hidden>
+    <p>{sucesso}</p>
+  </div>
+</div>
+
+<script>
+  import '../formulario/formulario.ts';
+</script>
+
+<style is:global>
+  .formulario form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--e3) var(--vao);
+  }
+  .formulario [hidden] {
+    display: none !important;
+  }
+  .formulario form > * {
+    grid-column: 1 / -1;
+  }
+  .formulario .meia {
+    grid-column: span 1;
+  }
+  .formulario .isca {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .formulario fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .formulario legend,
+  .formulario .rotulo {
+    display: block;
+    padding: 0;
+    margin-bottom: 0.4em;
+    font-weight: 600;
+  }
+  .formulario .ajuda {
+    font-weight: 400;
+    color: var(--cinza);
+  }
+  .formulario :is(input[type='text'], input[type='url'], input[type='tel'], select) {
+    width: 100%;
+    min-height: 50px;
+    padding: 0.55em 0.75em;
+    border: 1px solid var(--cinza);
+    border-radius: var(--raio);
+    background: var(--papel);
+    color: var(--grafite);
+    font: 400 1.0625rem / 1.3 var(--texto);
+  }
+  .formulario [aria-invalid='true']:not([type='radio']) {
+    border: 2px solid var(--grafite);
+  }
+  .formulario .opcoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--e3);
+  }
+  .formulario .opcoes label {
+    display: flex;
+    align-items: center;
+    gap: 0.55em;
+    min-height: 44px;
+    cursor: pointer;
+  }
+  .formulario input[type='radio'] {
+    width: 22px;
+    height: 22px;
+    margin: 0;
+    accent-color: var(--uniforme);
+  }
+  /* "Outra" abre o campo de texto. Sem :has() o campo fica sempre à vista. */
+  .formulario .outra {
+    display: block;
+    margin-top: var(--e1);
+  }
+  @supports selector(:has(*)) {
+    .formulario fieldset:not(:has([value='Outra']:checked)) .outra {
+      display: none;
+    }
+  }
+  .formulario .par {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: var(--e1);
+  }
+  .formulario .erro {
+    margin-top: 0.5em;
+    padding-left: 0.6em;
+    border-left: 3px solid var(--grafite);
+    font-weight: 600;
+  }
+  .formulario .acoes {
+    display: flex;
+    gap: var(--e2);
+  }
+  .formulario button {
+    min-height: 50px;
+    padding: 0.8em 1.25em;
+    border: 0;
+    border-radius: var(--raio);
+    background: var(--grafite);
+    color: var(--papel);
+    font: 600 1em / 1.3 var(--texto);
+    cursor: pointer;
+  }
+  .formulario button:hover {
+    background: var(--uniforme);
+  }
+  .formulario button[aria-disabled] {
+    background: var(--cinza);
+    cursor: progress;
+  }
+  .formulario :is(.voltar, .falha button) {
+    background: none;
+    color: var(--grafite);
+    box-shadow: inset 0 0 0 1px var(--grafite);
+  }
+  .formulario .conta:empty {
+    display: none;
+  }
+  .formulario .conta,
+  .formulario .privacidade {
+    color: var(--cinza);
+  }
+  .formulario .privacidade {
+    max-width: none;
+  }
+  /* O foco vai para a mensagem para ser lida; não é um controle. */
+  .formulario :is(.falha, .sucesso):focus {
+    outline: none;
+  }
+  .formulario .falha {
+    padding: var(--e3);
+    border: 2px solid var(--grafite);
+  }
+  .formulario .falha p + p {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--e2) var(--e3);
+    margin-top: var(--e2);
+  }
+  .formulario .sucesso p {
+    font: 640 var(--t-h2) / 0.98 var(--titulo);
+    font-stretch: 78%;
+    letter-spacing: -0.012em;
+    text-wrap: balance;
+  }
+  /* Celular, uma pergunta por vez. A altura mínima segura os botões no lugar entre uma e outra. */
+  .formulario .passos [data-pergunta] {
+    min-height: 9.5rem;
+  }
+  .formulario .passos :is(legend, .rotulo) {
+    margin-bottom: 0.6em;
+    font: 640 var(--t-h3) / 1.05 var(--titulo);
+    font-stretch: 78%;
+  }
+  .formulario .passos .ajuda {
+    display: block;
+    margin-top: 0.4em;
+    font: 400 var(--t-nota) / 1.4 var(--texto);
+  }
+  .formulario .passos:not(.ultimo) .privacidade {
+    display: none;
+  }
+  .formulario .passos .acoes [type='submit'] {
+    flex: 1;
+  }
+  @media (max-width: 800px) {
+    .formulario .meia {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

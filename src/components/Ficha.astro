@@ -1,16 +1,15 @@
 ---
-/** Convite por e-mail ou WhatsApp. O formulário da Ficha da Obra entra aqui no Prompt 7. */
-import Contato from './Contato.astro';
+/** Convite no fim das páginas internas. O formulário fica em /contato e na home. */
+import Botao from './Botao.astro';
 ---
 
-<section id="ficha" class="grade">
+<section class="grade">
   <h2>Mande a sua obra</h2>
   <div>
     <p class="abre">
-      Cidade, número de pavimentos, etapa, início previsto e link do projeto. Com isso a conversa já começa pela
-      estrutura.
+      Cidade, número de pavimentos, etapa e início previsto. Com isso a conversa já começa pela estrutura.
     </p>
-    <Contato contexto="ficha" />
+    <Botao href="/contato/">Preencher a ficha da obra</Botao>
   </div>
 </section>
 
