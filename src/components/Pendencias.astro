@@ -1,0 +1,46 @@
+---
+import { getCollection } from 'astro:content';
+import { pendencias } from '../lib/pendencias.ts';
+
+const obras = await getCollection('obras');
+const deObras = obras.flatMap(({ data }) =>
+  (['construtora', 'local', 'pavimentos', 'alturaMetros'] as const)
+    .filter((c) => data[c].s !== 'confirmado')
+    .map((c) => ({ campo: `${data.nome}.${c}`, status: data[c].s, pedir: 'Pedir à CPR' })),
+);
+const lista = [...pendencias(), ...deObras];
+const travas = lista.filter((p) => p.status === 'bloqueante').length;
+---
+
+{
+  lista.length > 0 && (
+    <details class="pendencias">
+      <summary>
+        Pendências: {lista.length}. Travam a produção: {travas}. Esta faixa só existe em localhost.
+      </summary>
+      <ul>
+        {lista.map((p) => (
+          <li>
+            <strong>{p.status}</strong> · {p.campo}: {p.pedir}
+          </li>
+        ))}
+      </ul>
+    </details>
+  )
+}
+
+<style>
+  .pendencias {
+    background: var(--papel);
+    border-bottom: 1px solid var(--grafite);
+    padding: 0.6rem var(--margem);
+    font-size: 0.875rem;
+  }
+  summary {
+    cursor: pointer;
+  }
+  ul {
+    margin: 0.6rem 0 0.3rem;
+    padding-left: 1.2rem;
+  }
+</style>

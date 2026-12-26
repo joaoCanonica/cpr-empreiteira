@@ -1,0 +1,45 @@
+---
+import Pendencias from '../components/Pendencias.astro';
+import '../styles/base.css';
+
+interface Props {
+  titulo: string;
+  descricao: string;
+  noindex?: boolean;
+}
+
+const { titulo, descricao, noindex = false } = Astro.props;
+// Só o build de produção pode ser indexado: prévia sempre sai com noindex.
+const indexavel = !noindex && import.meta.env.MODE === 'production';
+const canonical = Astro.site && new URL(Astro.url.pathname, Astro.site).href;
+---
+
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titulo}</title>
+    <meta name="description" content={descricao} />
+    {!indexavel && <meta name="robots" content="noindex" />}
+    {canonical && <link rel="canonical" href={canonical} />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#E4E6E4" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:site_name" content="CPR Empreiteira" />
+    <meta property="og:title" content={titulo} />
+    <meta property="og:description" content={descricao} />
+    {canonical && <meta property="og:url" content={canonical} />}
+  </head>
+  <body>
+    <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+    {__SERVIDOR_LOCAL__ && <Pendencias />}
+    <slot name="topo" />
+    <main id="conteudo" tabindex="-1">
+      <slot />
+    </main>
+    <slot name="rodape" />
+  </body>
+</html>

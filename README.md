@@ -1,0 +1,13 @@
+# CPR Empreiteira · site
+
+Contexto e regras: `CLAUDE.md`. Etapas: `docs/CPR_PACOTE_PROMPTS_CODE.md`.
+
+```bash
+pnpm install
+pnpm dev
+```
+
+- **Confirmar um dado:** edite `src/config/empresa.ts`, preencha `v` e troque `s` para `'confirmado'`.
+- **Liberar uma foto com pessoa:** com a autorização por escrito em mãos, marque `"autorizacao": true` em `media.manifest.json`.
+- **Foto nova:** coloque em `public/media`, rode `pnpm midia` e preencha a entrada. Ela entra bloqueada.
+- **Prévia:** `pnpm build:dev` (sai com `noindex`). **Produção:** `pnpm build` (falha enquanto houver bloqueante).

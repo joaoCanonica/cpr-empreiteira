@@ -1,0 +1,40 @@
+/* Mínimo da fundação. Fontes, escala e grid entram no Prompt 1 (sistema visual). */
+:root {
+  --prancha: #e4e6e4;
+  --papel: #f7f8f6;
+  --grafite: #17191a;
+  --cinza: #565c5d;
+  --uniforme: #0f7a4b;
+  --margem: clamp(20px, 5vw, 80px);
+}
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--prancha);
+  color: var(--grafite);
+  font: 400 1.0625rem/1.55 system-ui, sans-serif;
+}
+a {
+  color: inherit;
+}
+:focus-visible {
+  outline: 3px solid var(--uniforme);
+  outline-offset: 3px;
+}
+.pular {
+  position: absolute;
+  z-index: 10;
+  top: 0;
+  left: var(--margem);
+  padding: 0.8em 1.25em;
+  background: var(--grafite);
+  color: #fff;
+  transform: translateY(-110%);
+}
+.pular:focus {
+  transform: none;
+}

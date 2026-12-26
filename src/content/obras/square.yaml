@@ -1,0 +1,12 @@
+nome: Square
+construtora: { v: M. Santos Empreendimentos, s: confirmado }
+local: { v: { rua: Rua Dorvalino Voltolini, bairro: Perequê, cidade: Porto Belo }, s: confirmado }
+pavimentos: { v: null, s: aviso }
+alturaMetros: { v: null, s: aviso }
+marcos:
+  - data: 2026-09-29
+    texto: "Desforma"
+  - data: 2026-10-27
+    texto: "Pronto para concretar o 1º pavimento de garagem"
+  - data: 2026-12-01
+    texto: "Laje do 2º pavimento de garagem: 15 toneladas de aço, 160 m³ de concreto a receber"
