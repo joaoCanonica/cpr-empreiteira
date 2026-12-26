@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>CPR Empreiteira · protótipo da abertura</title>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"}}</script>
+<style>
+@font-face{font-family:Saira;src:url(https://cdn.jsdelivr.net/npm/@fontsource-variable/saira/files/saira-latin-wdth-normal.woff2) format("woff2");font-weight:100 900;font-stretch:50% 125%;font-display:swap}
+@font-face{font-family:Instrument Sans;src:url(https://cdn.jsdelivr.net/npm/@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2) format("woff2");font-weight:400 700;font-display:swap}
+:root{--prancha:#E4E6E4;--grafite:#17191A;--cinza:#565C5D;--uniforme:#0F7A4B}
+*{box-sizing:border-box;margin:0}
+body{background:var(--prancha);color:var(--grafite);font:400 1.0625rem/1.55 "Instrument Sans",system-ui,sans-serif}
+#trilha{height:900vh;position:relative}
+#cena{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+header{position:absolute;z-index:3;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:clamp(18px,3vw,36px) clamp(20px,5vw,80px)}
+header svg{height:clamp(46px,5vw,62px);display:block}
+a.cta{display:inline-block;background:var(--grafite);color:#fff;text-decoration:none;font-weight:600;padding:.8em 1.25em;border-radius:2px}
+a.cta:hover{background:var(--uniforme)} a:focus-visible{outline:3px solid var(--uniforme);outline-offset:3px}
+.passo{position:absolute;z-index:2;left:clamp(20px,5vw,80px);bottom:clamp(76px,13vh,140px);width:min(33rem,42vw);opacity:0;visibility:hidden;transition:opacity .35s}
+.passo.on{opacity:1;visibility:visible}
+h1,h2{font-family:Saira,sans-serif;font-weight:640;font-stretch:78%;letter-spacing:-.012em;line-height:.96;text-wrap:balance}
+h1{font-size:clamp(3.1rem,7.6vw,7.6rem)} h2{font-size:clamp(2.5rem,5.2vw,5rem)}
+.passo p{margin-top:1.1rem;max-width:30rem;font-size:clamp(1.0625rem,1.25vw,1.25rem)}
+.passo .cta{margin-top:1.6rem}
+#laje{position:absolute;z-index:2;right:clamp(20px,5vw,80px);bottom:clamp(70px,12vh,130px);text-align:right;font-family:Saira;font-stretch:70%;opacity:0;transition:opacity .3s}
+#laje.on{opacity:1}#laje b{display:block;font-size:clamp(4.2rem,9vw,9rem);line-height:.8;font-weight:600;font-variant-numeric:tabular-nums}
+#laje i{font-style:normal}#laje span{font:500 1rem "Instrument Sans"}
+#nota{position:absolute;z-index:2;left:clamp(20px,5vw,80px);right:clamp(20px,5vw,80px);bottom:22px;font-size:.875rem;color:var(--cinza)}
+@media(max-width:760px){.passo{width:auto;right:20px;bottom:74px}#laje{top:100px;bottom:auto;right:auto;left:20px;text-align:left}#laje i{display:none}h1{font-size:clamp(3rem,15.5vw,5rem)}header .cta{padding:.6em .9em;font-size:.95rem}
+.passo::before{content:"";position:absolute;z-index:-1;inset:-70px -20px -90px;background:linear-gradient(transparent,var(--prancha) 70px)}}
+#depois{min-height:60vh;padding:12vh clamp(20px,5vw,80px);background:var(--grafite);color:#fff}#depois p{margin-top:1rem;max-width:38rem;color:#C9CECE}
+</style></head><body>
+<main id="trilha"><div id="cena"><canvas aria-hidden="true"></canvas>
+<header><svg xmlns="http://www.w3.org/2000/svg" viewBox="253 535 214 210" role="img" aria-label="CPR Empreiteira"><path fill="#17191A" fill-rule="nonzero" d="M274 630H443.1V635.2H274ZM294.4 624.7V598.8H309.2V624.7H304.1V604H299.5V624.7ZM315.2 584.2H320.4V632H315.2ZM326.9 632V566.8H345.4V632H340.3V572H332V632ZM352.2 546.8H357.2V632H352.2ZM364.2 632V561.2H383.6V632H378.5V566.4H369.3V632ZM390.1 578H395.2V632H390.1ZM401.7 624.7V598.8H420V624.7H414.9V604H406.8V624.7Z"/><path fill="#17191A" fill-rule="evenodd" d="M320.2 657.6A32 31.6 0 1 0 320.2 700.5L313.4 693.6A21.6 22 0 1 1 313.4 664.4ZM330.2 648.7H358.00C372.46 648.7 382.1 657.16 382.1 669.85S372.46 691 358.00 691H340.9V709.3H330.2ZM340.9 657.8V681.2H357.00C365.52 681.2 371.2 676.52 371.2 669.50S365.52 657.8 357.00 657.8ZM393 648.7H424.00C435.66 648.7 445.2 657.99 445.2 669.35C445.2 680.09 440.2 685.3 431.3 688.2L445.4 709.3H433.9L420.3 690H403.9V709.3H393ZM403.9 657.8V680.4H423.00C429.38 680.4 434.6 675.31 434.6 669.10S429.38 657.8 423.00 657.8ZM268 732.8V724.3H274.2V725.63H269.57V731.47H274.37V732.8ZM269.45 729.13V727.84H273.68V729.13ZM275.52 732.8V724.3H276.82L280.54 730.5H279.85L283.51 724.3H284.81L284.82 732.8H283.32L283.31 726.65H283.63L280.52 731.83H279.81L276.66 726.65H277.02V732.8ZM286.51 732.8V724.3H289.99Q291.12 724.3 291.93 724.66Q292.74 725.02 293.18 725.7Q293.61 726.38 293.61 727.33Q293.61 728.26 293.18 728.94Q292.74 729.62 291.93 729.98Q291.12 730.34 289.99 730.34H287.38L288.08 729.61V732.8ZM288.08 729.78 287.38 729.01H289.93Q290.97 729.01 291.5 728.57Q292.03 728.13 292.03 727.33Q292.03 726.52 291.5 726.07Q290.97 725.63 289.93 725.63H287.38L288.08 724.86ZM294.71 732.8V724.3H298.18Q299.88 724.3 300.85 725.1Q301.82 725.91 301.82 727.33Q301.82 728.26 301.38 728.93Q300.94 729.6 300.13 729.96Q299.32 730.32 298.2 730.32H295.58L296.28 729.61V732.8ZM300.26 732.8 298.11 729.71H299.8L301.97 732.8ZM296.28 729.78 295.58 729.02H298.13Q299.17 729.02 299.7 728.57Q300.23 728.13 300.23 727.33Q300.23 726.52 299.7 726.07Q299.17 725.63 298.13 725.63H295.58L296.28 724.86ZM302.97 732.8V724.3H309.17V725.63H304.54V731.47H309.34V732.8ZM304.42 729.13V727.84H308.65V729.13ZM310.49 732.8V724.3H312.07V732.8ZM315.47 732.8V725.63H312.66V724.3H319.87V725.63H317.05V732.8ZM320.45 732.8V724.3H326.65V725.63H322.02V731.47H326.82V732.8ZM321.9 729.13V727.84H326.13V729.13ZM327.97 732.8V724.3H329.55V732.8ZM331.23 732.8V724.3H334.71Q336.41 724.3 337.37 725.1Q338.34 725.91 338.34 727.33Q338.34 728.26 337.91 728.93Q337.47 729.6 336.66 729.96Q335.85 730.32 334.72 730.32H332.1L332.81 729.61V732.8ZM336.79 732.8 334.63 729.71H336.33L338.49 732.8ZM332.81 729.78 332.1 729.02H334.66Q335.7 729.02 336.22 728.57Q336.75 728.13 336.75 727.33Q336.75 726.52 336.22 726.07Q335.7 725.63 334.66 725.63H332.1L332.81 724.86ZM338.29 732.8 342.11 724.3H343.67L347.5 732.8H345.85L342.56 725.14H343.2L339.91 732.8ZM340.05 730.83 340.48 729.59H345.06L345.49 730.83ZM352.2 732.8V724.3H355.91Q357.29 724.3 358.34 724.83Q359.38 725.36 359.97 726.32Q360.55 727.27 360.55 728.55Q360.55 729.83 359.97 730.78Q359.38 731.74 358.34 732.27Q357.29 732.8 355.91 732.8ZM353.78 731.46H355.83Q356.79 731.46 357.49 731.1Q358.19 730.74 358.57 730.08Q358.96 729.43 358.96 728.55Q358.96 727.66 358.57 727.01Q358.19 726.36 357.49 726Q356.79 725.64 355.83 725.64H353.78ZM360.83 732.8V724.3H367.03V725.63H362.4V731.47H367.2V732.8ZM362.28 729.13V727.84H366.51V729.13ZM371.3 732.8V724.3H372.6L376.32 730.5H375.63L379.29 724.3H380.59L380.6 732.8H379.1L379.09 726.65H379.4L376.3 731.83H375.59L372.44 726.65H372.8V732.8ZM380.42 732.8 384.24 724.3H385.8L389.63 732.8H387.98L384.7 725.14H385.33L382.04 732.8ZM382.19 730.83 382.61 729.59H387.19L387.63 730.83ZM385.99 723.67Q385.66 723.67 385.4 723.54Q385.15 723.4 384.95 723.24Q384.74 723.07 384.55 722.94Q384.36 722.81 384.16 722.81Q383.9 722.81 383.74 723.04Q383.58 723.27 383.57 723.59H382.68Q382.7 722.84 383.07 722.35Q383.43 721.86 384.06 721.86Q384.4 721.86 384.66 721.99Q384.92 722.12 385.12 722.28Q385.32 722.45 385.51 722.58Q385.7 722.71 385.9 722.71Q386.17 722.71 386.32 722.48Q386.47 722.26 386.48 721.95H387.35Q387.34 722.68 386.98 723.17Q386.62 723.67 385.99 723.67ZM393.43 732.92Q392.44 732.92 391.6 732.59Q390.76 732.26 390.14 731.67Q389.53 731.08 389.18 730.29Q388.84 729.49 388.84 728.55Q388.84 727.61 389.18 726.81Q389.53 726.02 390.14 725.42Q390.76 724.83 391.6 724.51Q392.44 724.18 393.43 724.18Q394.42 724.18 395.25 724.5Q396.08 724.83 396.7 725.42Q397.32 726.01 397.66 726.8Q398 727.6 398 728.55Q398 729.5 397.66 730.3Q397.32 731.09 396.7 731.68Q396.08 732.27 395.25 732.6Q394.42 732.92 393.43 732.92ZM393.43 731.54Q394.07 731.54 394.61 731.32Q395.15 731.1 395.56 730.7Q395.96 730.29 396.19 729.75Q396.41 729.2 396.41 728.55Q396.41 727.89 396.19 727.35Q395.96 726.81 395.56 726.41Q395.16 726 394.61 725.78Q394.07 725.56 393.43 725.56Q392.78 725.56 392.24 725.78Q391.69 726 391.29 726.41Q390.88 726.81 390.66 727.35Q390.43 727.9 390.43 728.55Q390.43 729.2 390.65 729.74Q390.88 730.29 391.28 730.7Q391.69 731.1 392.23 731.32Q392.78 731.54 393.43 731.54ZM402 732.8V724.3H405.71Q407.09 724.3 408.14 724.83Q409.18 725.36 409.77 726.32Q410.35 727.27 410.35 728.55Q410.35 729.83 409.77 730.78Q409.18 731.74 408.14 732.27Q407.09 732.8 405.71 732.8ZM403.58 731.46H405.63Q406.59 731.46 407.29 731.1Q407.99 730.74 408.37 730.08Q408.76 729.43 408.76 728.55Q408.76 727.66 408.37 727.01Q407.99 726.36 407.29 726Q406.59 725.64 405.63 725.64H403.58ZM410.63 732.8V724.3H416.83V725.63H412.2V731.47H417V732.8ZM412.08 729.13V727.84H416.31V729.13ZM425.79 732.92Q424.8 732.92 423.96 732.59Q423.12 732.26 422.5 731.67Q421.88 731.08 421.54 730.29Q421.2 729.49 421.2 728.55Q421.2 727.61 421.54 726.81Q421.88 726.02 422.5 725.42Q423.12 724.83 423.96 724.51Q424.79 724.18 425.78 724.18Q426.78 724.18 427.61 724.5Q428.44 724.83 429.06 725.42Q429.67 726.01 430.02 726.8Q430.36 727.6 430.36 728.55Q430.36 729.5 430.02 730.3Q429.67 731.09 429.06 731.68Q428.44 732.27 427.61 732.6Q426.78 732.92 425.79 732.92ZM425.78 731.54Q426.43 731.54 426.97 731.32Q427.51 731.1 427.92 730.7Q428.32 730.29 428.54 729.75Q428.77 729.2 428.77 728.55Q428.77 727.89 428.55 727.35Q428.32 726.81 427.92 726.41Q427.52 726 426.97 725.78Q426.43 725.56 425.79 725.56Q425.14 725.56 424.6 725.78Q424.05 726 423.64 726.41Q423.24 726.81 423.01 727.35Q422.79 727.9 422.79 728.55Q422.79 729.2 423.01 729.74Q423.24 730.29 423.64 730.7Q424.05 731.1 424.59 731.32Q425.14 731.54 425.78 731.54ZM430.89 732.8V724.3H434.87Q436.39 724.3 437.2 724.9Q438 725.5 438 726.51Q438 727.19 437.68 727.67Q437.36 728.15 436.84 728.41Q436.31 728.67 435.69 728.67L435.91 728.24Q436.63 728.24 437.2 728.5Q437.77 728.75 438.1 729.26Q438.43 729.76 438.43 730.49Q438.43 731.58 437.59 732.19Q436.75 732.8 435.11 732.8ZM432.46 731.56H435.01Q435.9 731.56 436.37 731.27Q436.84 730.97 436.84 730.34Q436.84 729.71 436.37 729.41Q435.9 729.11 435.01 729.11H432.33V727.88H434.69Q435.51 727.88 435.96 727.59Q436.41 727.3 436.41 726.71Q436.41 726.12 435.96 725.83Q435.51 725.54 434.69 725.54H432.46ZM438.97 732.8V724.3H442.45Q444.15 724.3 445.12 725.1Q446.08 725.91 446.08 727.33Q446.08 728.26 445.65 728.93Q445.21 729.6 444.4 729.96Q443.59 730.32 442.46 730.32H439.84L440.55 729.61V732.8ZM444.53 732.8 442.37 729.71H444.07L446.23 732.8ZM440.55 729.78 439.84 729.02H442.4Q443.44 729.02 443.96 728.57Q444.49 728.13 444.49 727.33Q444.49 726.52 443.96 726.07Q443.44 725.63 442.4 725.63H439.84L440.55 724.86ZM445.49 732.8 449.31 724.3H450.87L454.7 732.8H453.05L449.76 725.14H450.4L447.11 732.8ZM447.25 730.83 447.68 729.59H452.26L452.69 730.83Z"/></svg><a class="cta" href="mailto:cpr.empconstrucao@gmail.com?subject=Estrutura%20da%20minha%20obra">Enviar projeto</a></header>
+<section class="passo on" data-a="0" data-b=".1"><h1>Era só um desenho.</h1><p>A CPR executa a estrutura de concreto armado de edifícios em Porto Belo e Itapema, da fundação à última laje.</p></section>
+<section class="passo" data-a=".13" data-b=".25"><h2>Pré-montagem</h2><p>A obra começa antes do canteiro: projeto, equipe e cada etapa planejada no escritório.</p></section>
+<section class="passo" data-a=".25" data-b=".37"><h2>Montagem</h2><p>Fôrma e armação no lugar. Antes de seguir, a equipe confere medida, limpeza e segurança.</p></section>
+<section class="passo" data-a=".37" data-b=".48"><h2>Concretagem</h2><p>Material, equipe e cronograma andam juntos. Aqui não existe espaço para improviso.</p></section>
+<section class="passo" data-a=".48" data-b=".58"><h2>Desforma</h2><p>A laje fica pronta, a obra é preparada e o ciclo recomeça um andar acima.</p></section>
+<section class="passo" data-a=".61" data-b=".88"><h2>Laje por laje.</h2><p>No Vega, em Porto Belo, serão 26 pavimentos e 91 metros de altura.</p></section>
+<section class="passo" data-a=".91" data-b="1.1"><h2>A base de onde muitas histórias vão ser contadas.</h2><a class="cta" href="mailto:cpr.empconstrucao@gmail.com?subject=Estrutura%20da%20minha%20obra">Enviar projeto por e-mail</a></section>
+<div id="laje" aria-hidden="true"><b>1</b><span>de 26<i> pavimentos</i></span></div>
+<p id="nota">Modelo 3D ilustrativo. Não reproduz o projeto do Vega.</p></div></main>
+<section id="depois"><h2>O site continua aqui.</h2><p>Protótipo da abertura feito pela WAXLO. As próximas seções (obras, método, história, contato) estão no pacote de prompts.</p></section>
+<script type="module">
+import * as T from 'three';
+const $=s=>document.querySelector(s),cv=$('canvas'),N=26,POD=4;
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),seg=(x,a,b)=>cl((x-a)/(b-a)),ea=x=>x*x*(3-2*x),mix=(a,b,t)=>a+(b-a)*t;
+const parado=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const passos=p=>document.querySelectorAll('.passo').forEach(s=>{const on=p>=+s.dataset.a&&p<+s.dataset.b;s.classList.toggle('on',on);s.inert=!on});
+let R;try{R=new T.WebGLRenderer({canvas:cv,antialias:true})}catch(e){cv.remove()}
+if(R){
+R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.toneMapping=T.NeutralToneMapping;
+const S=new T.Scene();S.background=new T.Color('#E4E6E4');S.fog=new T.Fog('#E4E6E4',48,120);
+const C=new T.PerspectiveCamera(30,1,.1,300);
+S.add(new T.HemisphereLight('#EFF5FA','#A8ACAE',1.9));
+const sol=new T.DirectionalLight('#FFF8EE',2.3);sol.position.set(-22,40,20);sol.castShadow=true;sol.shadow.mapSize.set(2048,2048);sol.shadow.bias=-.0006;sol.shadow.normalBias=.03;sol.shadow.radius=2.5;
+Object.assign(sol.shadow.camera,{left:-22,right:22,top:30,bottom:-16,near:5,far:100});sol.target.position.set(0,9,0);S.add(sol,sol.target);
+const M=(c,o={})=>new T.MeshStandardMaterial({color:c,roughness:.92,...o});
+const concreto=M('#BDBFBB'),pilarM=M('#B3B5B1'),madeira=M('#C99C5E'),aco=M('#9A4A2C',{roughness:.7}),escora=M('#6E7678');
+// medidas do pavimento
+const W=i=>i<POD?[10.6,8.6]:[8,6.4];
+const px=[-3.5,-1.25,1.25,3.5],pz=[-2.7,0,2.7],PT=[];for(const x of px)for(const z of pz)if(!(Math.abs(x)<2&&z===0))PT.push([x,z]);
+const PP=[...PT];for(const x of[-4.9,-1.7,1.7,4.9])for(const z of[-3.95,3.95])PP.push([x,z]);for(const x of[-4.9,4.9])PP.push([x,0]);
+// prancha: o desenho que nasce no chão
+{const c=document.createElement('canvas');c.width=c.height=2048;const g=c.getContext('2d'),k=2048/20,X=v=>1024+v*k;
+g.fillStyle='#F7F8F6';g.fillRect(0,0,2048,2048);g.strokeStyle='#17191A';g.fillStyle='#17191A';
+const L=(a,b,d,e,w=2,ds=[])=>{g.lineWidth=w;g.setLineDash(ds);g.beginPath();g.moveTo(X(a),X(b));g.lineTo(X(d),X(e));g.stroke()},Q=(w,h,t,ds=[])=>{g.lineWidth=t;g.setLineDash(ds);g.strokeRect(X(-w/2),X(-h/2),w*k,h*k)};
+g.globalAlpha=.55;px.forEach((x,i)=>{L(x,-6.3,x,5.4,1.6,[22,7,4,7]);g.setLineDash([]);g.beginPath();g.arc(X(x),X(-6.75),40,0,7);g.stroke();g.font='600 44px Saira, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('ABCD'[i],X(x),X(-6.72))});
+pz.forEach((z,i)=>{L(-7.3,z,6.4,z,1.6,[22,7,4,7]);g.setLineDash([]);g.beginPath();g.arc(X(-7.75),X(z),40,0,7);g.stroke();g.fillText(i+1,X(-7.75),X(z)+3)});g.globalAlpha=1;
+Q(10.6,8.6,5);Q(8,6.4,4);Q(10.9,8.9,1.5,[14,10]);for(const z of[-2.7,0,2.7]){L(-4,z-.1,4,z-.1,1.5);L(-4,z+.1,4,z+.1,1.5)}for(const x of px){L(x-.1,-3.2,x-.1,3.2,1.5);L(x+.1,-3.2,x+.1,3.2,1.5)}
+PP.forEach(([x,z])=>g.fillRect(X(x)-26,X(z)-15,52,30));g.fillStyle='#F7F8F6';g.fillRect(X(-1),X(-.85),2*k,1.7*k);g.lineWidth=14;g.setLineDash([]);g.strokeRect(X(-1),X(-.85),2*k,1.7*k);L(0,-.85,0,.85,8);for(let i=0;i<7;i++)L(.12+i*.12,-.75,.12+i*.12,.75,1.5);L(-1,-.85,0,.85,1.5);L(0,-.85,-1,.85,1.5);
+L(-5.3,5.9,5.3,5.9,2);for(const x of[-5.3,-3.5,-1.25,1.25,3.5,5.3])L(x-.12,6.02,x+.12,5.78,3);
+const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;
+const f=new T.Mesh(new T.PlaneGeometry(20,20),M('#fff',{map:t}));f.rotation.x=-Math.PI/2;f.receiveShadow=true;S.add(f);
+const chao=new T.Mesh(new T.CircleGeometry(140,48),M('#D3D8D9'));chao.rotation.x=-Math.PI/2;chao.position.y=-.04;chao.receiveShadow=true;S.add(chao)}
+// instâncias
+const cx=new T.BoxGeometry(1,1,1),inst=(m,n)=>{const o=new T.InstancedMesh(cx,m,n);o.castShadow=o.receiveShadow=true;o.frustumCulled=false;S.add(o);return o};
+const D=new T.Object3D(),pos=(o,i,x,y,z,a,b,c)=>{if(!(a>0&&b>0&&c>0)){y=-99;a=b=c=0}D.position.set(x,y,z);D.scale.set(Math.max(a,1e-4),Math.max(b,1e-4),Math.max(c,1e-4));D.updateMatrix();o.setMatrixAt(i,D.matrix)};
+const laje=inst(concreto,N),nP=N*PP.length,pilar=inst(pilarM,nP),nucleo=inst(pilarM,N*4),ferro=inst(aco,PP.length*4+60),deck=inst(madeira,1),borda=inst(madeira,4),esc=inst(escora,63);
+const E=.16;
+function monta(p){
+ // tempo: 1º pavimento devagar (explica), os outros aceleram
+ const F=p<.58?seg(p,.13,.58):1+ea(seg(p,.6,.9))*(N-1), at=Math.min(N-1,Math.floor(F)), t=F>=N?1:F-at;
+ const s1=seg(t,0,.27),s2=seg(t,.27,.53),s3=seg(t,.53,.77),s4=seg(t,.77,1);
+ for(let i=0;i<N;i++){const[w,h]=W(i),y=i+1,done=i<at||F>=N,cur=i===at&&!done;
+  const k=done?1:cur?ea(s3):0; pos(laje,i,-w/2*(1-k),y-E/2,0,w*k,k?E:0,k?h:0);
+  const L=i<POD?PP:PT,c=done?1:cur?ea(s2):0;
+  for(let j=0;j<PP.length;j++){const q=L[j];q?pos(pilar,i*PP.length+j,q[0],i+(1-E)*c/2,q[1],.46,(1-E)*c,.24):pos(pilar,i*PP.length+j,0,-9,0,0,0,0)}
+  const n=(1-E)*c,yy=i+n/2;[[0,-.85,2,.16],[0,.85,2,.16],[-1,0,.16,1.86],[1,0,.16,1.86]].forEach((a,j)=>pos(nucleo,i*4+j,a[0],yy,a[1],a[2],n,a[3]))}
+ const[w,h]=W(at),fim=F>=N,b=at,on=p>.13&&!fim;
+ // ferros de espera
+ const L=at<POD?PP:PT,hf=on?ea(s1)*1.28:0;for(let j=0;j<PP.length;j++)for(let q=0;q<4;q++){const c=L[j];c?pos(ferro,j*4+q,c[0]+(q%2?.17:-.17),b+hf/2,c[1]+(q>1?.07:-.07),.035,hf,.035):pos(ferro,j*4+q,0,-9,0,0,0,0)}
+ // malha da laje
+ const mk=on?ea(seg(s2,.45,1))*(s3<1?1:0):0;for(let j=0;j<60;j++){const e=j<34;const u=e?(j/33-.5)*(w-.3):((j-34)/25-.5)*(h-.3);e?pos(ferro,PP.length*4+j,u,b+1-E*.55,0,.03,mk?.03:0,(h-.2)*mk):pos(ferro,PP.length*4+j,0,b+1-E*.4,u,(w-.2)*mk,mk?.03:0,.03)}
+ // fôrma, borda e escoras: sobem na montagem, descem na desforma
+ const v=on?ea(seg(s2,0,.6))*(1-ea(s4)):0,dy=-(1-E)*ea(s4);
+ pos(deck,0,0,b+1-E-.05+dy*.8,0,w*v,v?.08:0,h*v);
+ [[0,h/2+.05,w+.2,.08],[0,-h/2-.05,w+.2,.08],[w/2+.05,0,.08,h],[-w/2-.05,0,.08,h]].forEach((a,j)=>pos(borda,j,a[0],b+1-E/2+.04+dy*.8,a[1],v?a[2]:0,v?.34*v:0,v?a[3]:0));
+ for(let j=0;j<63;j++){const x=((j%9)/8-.5)*(w-.7),z=((j/9|0)/6-.5)*(h-.7);pos(esc,j,x,b+(1-E-.1)*v/2,z,.05,(1-E-.1)*v,.05)}
+ for(const o of[laje,pilar,nucleo,ferro,deck,borda,esc])o.instanceMatrix.needsUpdate=true;
+ // câmera: olho de quem vê a prancha no chão → pé do prédio → afasta
+ const a=ea(seg(p,.05,.2)),c=ea(seg(p,.58,.92)),m=cv.clientWidth<760,phi=mix(mix(.02,1.08,a),1.3,c),az=mix(mix(0,.62,a),1.02,c)+seg(p,.2,.58)*.25,r=mix(mix(m?50:33,m?58:27,a),m?112:76,c),ty=mix(mix(0,.4,a),12.6,c);
+ S.fog.near=r+18;S.fog.far=r+85;C.position.set(r*Math.sin(phi)*Math.sin(az),ty+r*Math.cos(phi),r*Math.sin(phi)*Math.cos(az));C.up.set(0,phi<.1?0:1,phi<.1?-1:0);C.lookAt(0,ty,0);
+ const nL=fim?N:at+1;$('#laje b').textContent=nL;$('#laje').classList.toggle('on',p>.6&&p<.9)}
+let ult=-1;
+function quadro(){const el=$('#trilha'),p=parado?1:cl(-el.getBoundingClientRect().top/(el.offsetHeight-innerHeight));
+ if(p!==ult){ult=p;monta(p);passos(p);R.render(S,C)}}
+let ag=0;const pede=()=>{ag||=requestAnimationFrame(()=>{ag=0;quadro()})};
+function tam(){const w=cv.clientWidth,h=cv.clientHeight;R.setPixelRatio(Math.min(devicePixelRatio,w<760?1.5:2));R.setSize(w,h,false);C.aspect=w/h;w<760?C.setViewOffset(w,h,0,h*.17,w,h):C.setViewOffset(w,h,-w*.2,0,w,h);C.updateProjectionMatrix();ult=-1;pede()}
+if(parado)$('#trilha').style.height='100vh';
+addEventListener('scroll',pede,{passive:true});addEventListener('resize',tam);tam();document.fonts?.ready.then(()=>{ult=-1;pede()});
+}else{const e=$('#trilha'),f=()=>passos(cl(-e.getBoundingClientRect().top/(e.offsetHeight-innerHeight)));addEventListener('scroll',f,{passive:true});f()}
+</script></body></html>
