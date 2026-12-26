@@ -114,7 +114,7 @@
     "origem": "_brutos/videos/v1-planejamento-e-execucao.mp4 (108,5 s)",
     "qualidade": "B",
     "pessoaIdentificavel": true,
-    "autorizacao": false,
+    "autorizacao": true,
     "dependeMSantos": false,
     "alt": "A responsável pela CPR no canteiro, sorrindo, com o capacete da empresa.",
     "largura": 720,
