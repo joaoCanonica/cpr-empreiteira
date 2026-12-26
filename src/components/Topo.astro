@@ -1,0 +1,50 @@
+---
+/** Topo das páginas internas. A home usa o da abertura. */
+import { menu } from '../lib/paginas.ts';
+import Contato from './Contato.astro';
+
+const links = await menu();
+const aqui = Astro.url.pathname.replace(/\/?$/, '/');
+---
+
+<header>
+  <a class="marca" href="/">
+    <img src="/media/brand/cpr-palavra.svg" alt="CPR Empreiteira, página inicial" width="62" height="56" />
+  </a>
+  <nav aria-label="Principal">
+    {
+      links.map((l) => (
+        <a href={l.href} aria-current={l.href === aqui ? 'page' : undefined}>
+          {l.nome}
+        </a>
+      ))
+    }
+  </nav>
+  <Contato curto />
+</header>
+
+<style>
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--e2) var(--e3);
+    padding: clamp(14px, 2.4vw, 32px) var(--margem);
+  }
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--e3);
+    margin-left: auto;
+  }
+  nav a {
+    padding-block: 0.7em;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  nav a:hover,
+  nav a[aria-current] {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+  }
+</style>

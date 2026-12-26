@@ -4,6 +4,9 @@ local: { v: { rua: Rua Dorvalino Voltolini, bairro: Perequê, cidade: Porto Belo
 pavimentos: { v: null, s: aviso }
 alturaMetros: { v: null, s: aviso }
 destaque: { v: 160 m³ de concreto e 15 toneladas de aço em uma laje., s: confirmado }
+capa: obras/square-esquina.jpg
+galeria:
+  - { arquivo: obras/square-vista-de-cima.jpg, data: 2026-09-29 }
 marcos:
   - data: 2026-09-29
     texto: "Desforma"
@@ -12,3 +15,4 @@ marcos:
   - data: 2026-12-01
     texto: "Laje do 2º pavimento de garagem: 15 toneladas de aço, 160 m³ de concreto a receber"
     executados: 1
+    foto: { arquivo: obras/square-desforma-aerea.jpg, data: 2026-09-29 }

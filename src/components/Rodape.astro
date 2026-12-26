@@ -2,15 +2,30 @@
 import { publico } from '../config/campo.ts';
 import { empresa } from '../config/empresa.ts';
 import { contato } from '../lib/contato.ts';
+import { menu } from '../lib/paginas.ts';
 
 const endereco = publico(empresa.endereco);
 const instagram = publico(empresa.instagram);
 const email = publico(empresa.email);
 const { canal, href, rotulo } = contato();
+const links = await menu();
 ---
 
 <footer class="escuro">
   <img src="/media/brand/cpr-logo-negativo.svg" alt="CPR Empreiteira" width="214" height="210" loading="lazy" />
+  {
+    links.length > 0 && (
+      <nav aria-label="Páginas">
+        <ul class="canais">
+          {links.map((l) => (
+            <li>
+              <a href={l.href}>{l.nome}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )
+  }
   <div>
     <ul class="canais">
       {canal === 'whatsapp' && <li><a {href}>{rotulo}</a></li>}

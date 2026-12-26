@@ -11,6 +11,6 @@ export const getStaticPaths = (() =>
   )) satisfies GetStaticPaths;
 
 export const GET: APIRoute<{ arquivo: string; largura: number }> = async ({ props }) => {
-  const webp = await sharp(`public/${props.arquivo}`).resize(props.largura).webp({ quality: 78 }).toBuffer();
+  const webp = await sharp(`public/${props.arquivo}`).resize(props.largura).webp({ quality: 68, effort: 6, smartSubsample: true }).toBuffer();
   return new Response(new Uint8Array(webp), { headers: { 'Content-Type': 'image/webp' } });
 };

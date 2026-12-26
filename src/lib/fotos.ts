@@ -11,7 +11,7 @@ export function foto(nome: string): Midia {
 }
 
 /** Nunca amplia: a maior largura é a do arquivo. */
-export const larguras = (f: Midia) => [...[480, 720, 1080, 1440].filter((l) => l < f.largura * 0.9), f.largura];
+export const larguras = (f: Midia) => [...[480, 720, 900, 1080, 1440].filter((l) => l < f.largura * 0.9), f.largura];
 
 export const caminhoWebp = (f: Midia, largura: number) =>
   `${f.arquivo.replace(/^media\//, '').replace(/\.jpg$/, '')}-${largura}`;

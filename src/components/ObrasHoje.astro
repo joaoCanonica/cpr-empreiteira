@@ -2,16 +2,12 @@
 /** Vega e Square na mesma linha de terra. Sem a autorização da M. Santos, a seção não é gerada. */
 import { publico } from '../config/campo.ts';
 import { corte } from '../lib/corte.ts';
-import { obrasPublicaveis } from '../lib/obras.ts';
-import { existe } from '../lib/paginas.ts';
+import { lajes, obrasPublicaveis, porExtenso } from '../lib/obras.ts';
 import Canteiro from './Canteiro.astro';
-
-const dia = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
-const porExtenso = (d: Date) => dia.format(d).replace(/^1 /, '1º ');
 
 const obras = (await obrasPublicaveis())
   .map(({ data: o }) => {
-    const executados = o.marcos.reduce((n, m) => m.executados ?? n, 0);
+    const executados = lajes(o.marcos).length;
     const total = publico(o.pavimentos);
     return {
       nome: o.nome,
@@ -68,11 +64,9 @@ const obras = (await obrasPublicaveis())
         <p class="nota legenda">
           Corte esquemático. Cheio: concretado. Tracejado: a executar. A linha quebrada indica que o prédio continua.
         </p>
-        {existe('/obras') && (
-          <a class="todas" href="/obras">
-            Ver as obras por laje
-          </a>
-        )}
+        <a class="todas" href="/obras/">
+          Ver as obras laje por laje
+        </a>
       </div>
     </section>
   )
