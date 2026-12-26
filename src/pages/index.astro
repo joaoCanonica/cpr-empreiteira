@@ -1,9 +1,8 @@
 ---
-// Página provisória da fundação. A abertura entra no Prompt 2 e a home no Prompt 3.
+// Depois da abertura entram as seções da home (Prompt 3).
 import { publico } from '../config/campo.ts';
 import { empresa } from '../config/empresa.ts';
-import Contato from '../components/Contato.astro';
-import Logo from '../components/Logo.astro';
+import Abertura from '../components/Abertura.astro';
 import Base from '../layouts/Base.astro';
 
 const endereco = publico(empresa.endereco);
@@ -14,17 +13,9 @@ const instagram = publico(empresa.instagram);
   titulo="Empreiteira de estrutura de concreto armado em Porto Belo e Itapema | CPR"
   descricao="A CPR executa a estrutura de concreto armado de edifícios, da fundação à última laje. Atende Porto Belo e Itapema, em Santa Catarina."
 >
-  <header slot="topo">
-    <Logo />
-  </header>
+  <Abertura depois="depois" />
 
-  <section>
-    <h1>Estrutura de concreto armado, da fundação à última laje.</h1>
-    <p class="abre">A CPR executa só a estrutura do edifício. Atende Porto Belo e Itapema.</p>
-    <Contato />
-  </section>
-
-  <footer slot="rodape">
+  <footer slot="rodape" id="depois" tabindex="-1">
     <p>{publico(empresa.razaoSocial)} · CNPJ {publico(empresa.cnpj)}</p>
     {
       endereco && (
@@ -38,22 +29,8 @@ const instagram = publico(empresa.instagram);
 </Base>
 
 <style>
-  header,
-  footer,
-  section {
-    padding: clamp(18px, 3vw, 36px) var(--margem);
-  }
-  section {
-    display: grid;
-    gap: var(--e3);
-    align-content: center;
-    justify-items: start;
-    min-height: 70vh;
-  }
-  h1 {
-    max-width: 7em;
-  }
   footer {
+    padding: var(--e5) var(--margem);
     color: var(--cinza);
   }
 </style>

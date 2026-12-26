@@ -12,6 +12,8 @@ export interface LinkContato {
   canal: 'whatsapp' | 'email';
   href: string;
   rotulo: string;
+  /** Para o topo da página. */
+  rotuloCurto: string;
 }
 
 /**
@@ -27,6 +29,7 @@ export function contato(contexto: Contexto = 'obra', dados: Empresa = empresa): 
       canal: 'whatsapp',
       href: `https://wa.me/${whatsapp}?text=${encodeURIComponent(texto)}`,
       rotulo: 'Falar no WhatsApp',
+      rotuloCurto: 'WhatsApp',
     };
   }
 
@@ -36,5 +39,6 @@ export function contato(contexto: Contexto = 'obra', dados: Empresa = empresa): 
     canal: 'email',
     href: `mailto:${email}?subject=${encodeURIComponent(assunto)}`,
     rotulo: contexto === 'obra' ? 'Enviar projeto por e-mail' : 'Escrever por e-mail',
+    rotuloCurto: contexto === 'obra' ? 'Enviar projeto' : 'Escrever',
   };
 }

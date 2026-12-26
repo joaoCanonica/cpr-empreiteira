@@ -6,10 +6,11 @@ import Botao from './Botao.astro';
 interface Props {
   contexto?: Contexto;
   negativo?: boolean;
+  curto?: boolean;
 }
 
-const { contexto = 'obra', negativo = false } = Astro.props;
-const { href, rotulo } = contato(contexto);
+const { contexto = 'obra', negativo = false, curto = false } = Astro.props;
+const { href, rotulo, rotuloCurto } = contato(contexto);
 ---
 
-<Botao {href} {negativo}>{rotulo}</Botao>
+<Botao {href} {negativo}>{curto ? rotuloCurto : rotulo}</Botao>
