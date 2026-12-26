@@ -34,6 +34,33 @@ const { tipo, botao, sucesso, finalidade, passos = false } = Astro.props;
         <button type="button">Copiar os dados</button>
       </p>
     </div>
+    {
+      passos && (
+        <script is:inline>
+          // Monta o primeiro passo antes da primeira pintura, senão a página encolhe na frente da pessoa.
+          (() => {
+            if (!matchMedia('(max-width: 800px)').matches) return;
+            const form = document.currentScript.closest('form');
+            const perguntas = [...form.querySelectorAll('[data-pergunta]')];
+            const botao = form.querySelector('[type=submit]');
+            const conta = form.querySelector('.conta');
+            botao.dataset.rotulo = botao.textContent;
+            botao.textContent = 'Continuar';
+            conta.textContent = `Pergunta 1 de ${perguntas.length}`;
+            form.classList.add('passos');
+            perguntas.slice(1).forEach((p) => (p.hidden = true));
+            // Se o resto do script não chegar, o formulário volta inteiro e envia sozinho.
+            setTimeout(() => {
+              if (form.noValidate) return;
+              perguntas.forEach((p) => (p.hidden = false));
+              form.classList.remove('passos');
+              botao.textContent = botao.dataset.rotulo;
+              conta.textContent = '';
+            }, 6000);
+          })();
+        </script>
+      )
+    }
   </form>
   <div class="sucesso" role="status" tabindex="-1" hidden>
     <p>{sucesso}</p>
