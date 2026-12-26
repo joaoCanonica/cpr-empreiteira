@@ -1,18 +1,33 @@
 ---
 import Pendencias from '../components/Pendencias.astro';
 import saira from '../fontes/saira-cpr.woff2?url';
+import { ALT, ALTURA, LARGURA } from '../og/medidas.ts';
+import { grafo, paraScript } from '../lib/schema.ts';
+import type { Thing } from 'schema-dts';
 import '../styles/base.css';
 
 interface Props {
   titulo: string;
   descricao: string;
   noindex?: boolean;
+  /** Nome no caminho de navegação. A home não tem. */
+  trilha?: string;
+  /** AAAA-MM-DD, quando a página mostra a data. */
+  atualizado?: string | undefined;
+  /** Dados estruturados só desta página. */
+  schema?: (site: string) => Thing[];
 }
 
-const { titulo, descricao, noindex = false } = Astro.props;
+const { titulo, descricao, noindex = false, trilha, atualizado, schema } = Astro.props;
 // Só o build de produção pode ser indexado: prévia sempre sai com noindex.
 const indexavel = !noindex && import.meta.env.MODE === 'production';
 const canonical = Astro.site && new URL(Astro.url.pathname, Astro.site).href;
+// Endereço absoluto depende do domínio. Sem ele, canonical, imagem de compartilhamento e JSON-LD não saem.
+const site = Astro.site?.origin;
+const dados =
+  site &&
+  !noindex &&
+  grafo({ site, caminho: Astro.url.pathname, titulo, descricao, trilha, atualizado, extras: schema?.(site) });
 ---
 
 <!doctype html>
@@ -34,6 +49,18 @@ const canonical = Astro.site && new URL(Astro.url.pathname, Astro.site).href;
     <meta property="og:title" content={titulo} />
     <meta property="og:description" content={descricao} />
     {canonical && <meta property="og:url" content={canonical} />}
+    {
+      site && (
+        <>
+          <meta property="og:image" content={`${site}/og.jpg`} />
+          <meta property="og:image:width" content={String(LARGURA)} />
+          <meta property="og:image:height" content={String(ALTURA)} />
+          <meta property="og:image:alt" content={ALT} />
+          <meta name="twitter:card" content="summary_large_image" />
+        </>
+      )
+    }
+    {dados && <script is:inline type="application/ld+json" set:html={paraScript(dados)} />}
   </head>
   <body>
     <a class="pular" href="#conteudo">Pular para o conteúdo</a>

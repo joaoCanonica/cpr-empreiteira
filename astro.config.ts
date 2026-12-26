@@ -18,6 +18,18 @@ export default defineConfig({
       },
     },
     {
+      // Sitemap e llms.txt só fazem sentido com endereço absoluto.
+      name: 'cpr:indices',
+      hooks: {
+        'astro:config:setup': ({ injectRoute }) => {
+          if (!site) return;
+          injectRoute({ pattern: '/sitemap.xml', entrypoint: './src/condicional/sitemap.xml.ts' });
+          injectRoute({ pattern: '/llms.txt', entrypoint: './src/condicional/llms.txt.ts' });
+          injectRoute({ pattern: '/cpr.md', entrypoint: './src/condicional/cpr.md.ts' });
+        },
+      },
+    },
+    {
       name: 'cpr:trabalhe',
       hooks: {
         'astro:config:setup': ({ injectRoute }) => {

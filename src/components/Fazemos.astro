@@ -1,19 +1,11 @@
 ---
 /** Escopo da CPR, dito como posição. O fecho é a base da seção, como a estrutura é a do prédio. */
+import { fazemos, naoFazemos } from '../config/escopo.ts';
+
 interface Props {
   id: string;
 }
 const { id } = Astro.props;
-
-const fazemos = [
-  'Fundação e locação de estacas',
-  'Fôrma',
-  'Armação',
-  'Concretagem',
-  'Desforma',
-  'Até a última laje',
-];
-const naoFazemos = ['Incorporação', 'Acabamento'];
 ---
 
 <section {id} tabindex="-1" aria-label="O que a CPR faz e o que não faz">

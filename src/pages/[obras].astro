@@ -6,18 +6,28 @@ import Obra from '../components/Obra.astro';
 import Rodape from '../components/Rodape.astro';
 import Topo from '../components/Topo.astro';
 import Base from '../layouts/Base.astro';
-import { obrasPublicaveis } from '../lib/obras.ts';
+import { publico } from '../config/campo.ts';
+import { iso, obrasPublicaveis } from '../lib/obras.ts';
+import { registroDeObra } from '../lib/schema.ts';
 
 export const getStaticPaths = (async () =>
   (await obrasPublicaveis()).length > 0 ? [{ params: { obras: 'obras' } }] : []) satisfies GetStaticPaths;
 
 const obras = await obrasPublicaveis();
 const nomes = obras.map((o) => o.data.nome).join(' e ');
+const registros = obras.map(({ id, data: o }) => {
+  const ultimo = o.marcos.at(-1)!;
+  return { id, nome: o.nome, etapa: ultimo.texto, atualizado: iso(ultimo.data), local: publico(o.local) };
+});
+const atualizado = registros.map((r) => r.atualizado).sort().at(-1);
 ---
 
 <Base
   titulo={`Obras em execução em Porto Belo: ${nomes} | CPR`}
   descricao={`${nomes}, em Porto Belo: a estrutura de concreto armado que a CPR executa, laje por laje, com data em cada etapa.`}
+  trilha="Obras"
+  {atualizado}
+  schema={(site) => registros.map((r) => registroDeObra(site, r))}
 >
   <Topo slot="topo" />
   <div class="titulo">
