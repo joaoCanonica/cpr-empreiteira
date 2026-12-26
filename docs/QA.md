@@ -47,12 +47,12 @@ Durante a transição de texto da abertura, o axe acusa contraste baixo por uma 
 sem autorização, 3D sem "Modelo 3D ilustrativo", `wa.me` ou `mailto` fora de `src/lib/contato.ts`. Cada regra tem um teste
 com o erro plantado em `tests/verdade.test.ts`.
 
-| Aprovações confirmadas | `astro build` de produção |
+| Confirmado em `src/config/empresa.ts` | `astro build` de produção |
 |---|---|
-| nenhuma | falha |
-| só M. Santos | falha |
-| só história | falha |
-| as duas | passa |
+| nada | falha |
+| M. Santos e história, sem domínio | falha |
+| só domínio | falha |
+| M. Santos, história e domínio | passa |
 
 ## Serviria para outra empreiteira trocando o logo?
 

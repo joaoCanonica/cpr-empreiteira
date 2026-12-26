@@ -19,7 +19,7 @@ export interface Empresa {
   whatsapp: Campo<string>;
   responsavelTecnico: Campo<string>;
   socia: Campo<string>;
-  /** Com https:// e sem barra no fim. Enquanto não houver, o site sai sem canonical. */
+  /** Com https:// e sem barra no fim. Sem ele a produção não sai: faltariam canonical, sitemap, dados do Google e imagem de compartilhamento. */
   dominio: Campo<string>;
   /** Entrevista de 14/12, original sem marca do Instagram. Caminho a partir de public/, também no media.manifest.json. */
   videoEntrevista: Campo<string>;
@@ -45,7 +45,7 @@ export const empresa: Empresa = {
   whatsapp: { v: null, s: 'aviso' },
   responsavelTecnico: { v: null, s: 'aviso' },
   socia: { v: null, s: 'aviso' },
-  dominio: { v: null, s: 'aviso' },
+  dominio: { v: null, s: 'bloqueante' },
   videoEntrevista: { v: null, s: 'aviso' },
   recebeCurriculos: { v: null, s: 'aviso' },
   prazoDeGuarda: { v: null, s: 'aviso' },
@@ -63,7 +63,7 @@ export const oQuePedir: Record<keyof Empresa, string> = {
   whatsapp: 'WhatsApp comercial, com DDD',
   responsavelTecnico: 'Responsável técnico e registro no CREA',
   socia: 'Autorização para citar o nome da sócia',
-  dominio: 'Domínio do site',
+  dominio: 'Domínio do site, com https:// e sem barra no fim',
   videoEntrevista: 'Vídeo original da entrevista de 14/12 e autorização de imagem',
   recebeCurriculos: 'Confirmar se quer receber currículos pelo site e quem vai ler',
   prazoDeGuarda: 'Por quanto tempo guardar os dados recebidos pelos formulários',

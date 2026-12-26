@@ -16,6 +16,12 @@ test('só dado confirmado é público', () => {
   assert.equal(publico({ v: 'x', s: 'bloqueante' }), null);
 });
 
+test('sem domínio a produção não sai', () => {
+  const semDominio = { ...empresa, dominio: { v: null, s: 'bloqueante' as const } };
+  assert.ok(bloqueantes(semDominio).some((p) => p.campo === 'dominio'));
+  assert.ok(empresa.dominio.s !== 'aviso');
+});
+
 test('confirmar um bloqueante tira da lista', () => {
   assert.ok(bloqueantes(liberada).every((p) => p.campo !== 'autorizacaoMSantos'));
 });
