@@ -1,7 +1,12 @@
 ---
-/** Teaser. Sem nome, idade ou foto da sócia enquanto não houver autorização. Texto depende de historiaAprovada. */
+/** Teaser. O retrato só entra com autorizacao:true no manifest. Sem nome nem idade. Texto depende de historiaAprovada. */
+import { foto } from '../lib/fotos.ts';
+import { motivoBloqueio } from '../lib/midia.ts';
 import { existe } from '../lib/paginas.ts';
 import Foto from './Foto.astro';
+
+const RETRATO = 'equipe/socia-no-canteiro.jpg';
+const comRetrato = !motivoBloqueio(foto(RETRATO)) || __SERVIDOR_LOCAL__;
 ---
 
 <section class="escuro">
@@ -14,8 +19,13 @@ import Foto from './Foto.astro';
     <p class="abre">
       Na primeira visita, o projeto estava aberto no meio da laje, com todos em volta, e para ela era só um desenho.
     </p>
-    <p class="abre">Hoje ela toca a CPR, que nasce de mais de 20 anos de canteiro.</p>
-    {existe('/a-cpr') && <a href="/a-cpr/">Ler a história</a>}
+    <div class:list={['hoje', { retrato: comRetrato }]}>
+      {comRetrato && <Foto nome={RETRATO} sizes="(max-width: 800px) 42vw, 20vw" />}
+      <div>
+        <p class="abre">Hoje ela toca a CPR, que nasce de mais de 20 anos de canteiro.</p>
+        {existe('/a-cpr') && <a href="/a-cpr/">Ler a história</a>}
+      </div>
+    </div>
   </div>
 </section>
 
@@ -41,6 +51,14 @@ import Foto from './Foto.astro';
   p {
     max-width: 24em;
     margin-top: var(--e3);
+  }
+  .retrato {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: var(--e3);
+    align-items: end;
+    max-width: 36em;
+    margin-top: var(--e4);
   }
   a {
     display: inline-block;

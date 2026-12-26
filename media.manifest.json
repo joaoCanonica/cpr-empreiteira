@@ -110,6 +110,17 @@
     "altura": 744
   },
   {
+    "arquivo": "media/equipe/socia-no-canteiro.jpg",
+    "origem": "_brutos/videos/v1-planejamento-e-execucao.mp4 (108,5 s)",
+    "qualidade": "B",
+    "pessoaIdentificavel": true,
+    "autorizacao": false,
+    "dependeMSantos": false,
+    "alt": "A responsável pela CPR no canteiro, sorrindo, com o capacete da empresa.",
+    "largura": 720,
+    "altura": 900
+  },
+  {
     "arquivo": "media/equipe/uniforme-cpr-pb.jpg",
     "origem": "_brutos/imagens/uniforme-cpr-pb.jpg",
     "qualidade": "A",
