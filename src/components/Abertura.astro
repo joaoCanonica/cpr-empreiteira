@@ -99,7 +99,7 @@ const posicao = `.palco .planta{${css.paisagem}}@media (max-aspect-ratio:11/10){
 
     <div class="nivel" aria-hidden="true">
       <b>1</b>
-      <span>de {PAVIMENTOS}<i> pavimentos</i></span>
+      <span>de {PAVIMENTOS}</span>
     </div>
 
     <div class="rodape-cena">
@@ -262,7 +262,7 @@ const posicao = `.palco .planta{${css.paisagem}}@media (max-aspect-ratio:11/10){
     left: 0;
     display: block;
     width: max-content;
-    padding: 0.7rem 0 0 3.2rem;
+    padding: 0.7rem 0 0 var(--nr, 3.2rem);
     line-height: 1;
     opacity: 0;
     transform: translate(calc(var(--nx, 0px) + 14px), var(--ny, 0px));
@@ -288,9 +288,6 @@ const posicao = `.palco .planta{${css.paisagem}}@media (max-aspect-ratio:11/10){
   .nivel span {
     font-size: var(--t-nota);
   }
-  .nivel i {
-    font-style: normal;
-  }
 
   @media (max-aspect-ratio: 11/10) {
     .passos {
@@ -315,9 +312,6 @@ const posicao = `.palco .planta{${css.paisagem}}@media (max-aspect-ratio:11/10){
       left: var(--margem);
       padding: 0.6rem 0 0;
       transform: none;
-    }
-    .nivel i {
-      display: none;
     }
   }
   /* Celular deitado: tudo mais baixo, para o título não encostar no logo. */

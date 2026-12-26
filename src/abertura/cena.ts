@@ -306,20 +306,36 @@ export async function criarCena({ palco, planta, nivel, inicio, aoPerder }: Opco
     camera.updateMatrixWorld();
   }
 
+  /** Ponto mais à direita da laje de um pavimento, em fração da tela. */
+  function pontaDireita(andar: number): [number, number] {
+    const [w, h] = tamanhoLaje(andar - 1);
+    let ponta: [number, number] = [0, 0];
+    for (const [sx, sz] of [[1, 1], [1, -1], [-1, 1], [-1, -1]] as const) {
+      canto.set((sx * w) / 2, andar, (sz * h) / 2).project(camera);
+      if ((canto.x + 1) / 2 > ponta[0]) ponta = [(canto.x + 1) / 2, (1 - canto.y) / 2];
+    }
+    return ponta;
+  }
+
   let andarNoTexto = 0;
+  let larguraTexto = 0;
   function marcarNivel(p: number, andar: number) {
     const on = p > 0.6 && p < 0.9;
     nivel.classList.toggle('on', on);
     if (!on) return;
-    if (andar !== andarNoTexto) nivel.querySelector('b')!.textContent = String((andarNoTexto = andar));
-    // Ponta direita da laje atual, na tela.
-    const [w, h] = tamanhoLaje(andar - 1);
-    let x = 0;
-    let y = 0;
-    for (const [sx, sz] of [[1, 1], [1, -1], [-1, 1], [-1, -1]] as const) {
-      canto.set((sx * w) / 2, andar, (sz * h) / 2).project(camera);
-      if ((canto.x + 1) / 2 > x) [x, y] = [(canto.x + 1) / 2, (1 - canto.y) / 2];
+    if (andar !== andarNoTexto) {
+      nivel.querySelector('b')!.textContent = String((andarNoTexto = andar));
+      larguraTexto = nivel.offsetWidth - parseFloat(getComputedStyle(nivel).paddingLeft);
     }
+    // Ponta direita da laje atual, na tela.
+    const [x, y] = pontaDireita(andar);
+    // Logo acima do embasamento, que é mais largo, o número se afasta para não pisar na laje de baixo.
+    const [xBase, yBase] = pontaDireita(Math.min(andar, EMBASAMENTO));
+    const afasta = Math.max(0, xBase - x) * (1 - trecho(yBase - y, 0.2, 0.4));
+    // Nos primeiros andares a laje chega perto da borda: o recuo encolhe para o número caber na tela.
+    const cabe = W - 16 - (x * W + 14) - larguraTexto;
+    const recuo = Math.max(afasta * W + 4, Math.min(51, cabe));
+    nivel.style.setProperty('--nr', `${recuo.toFixed(1)}px`);
     nivel.style.setProperty('--nx', `${(x * W).toFixed(1)}px`);
     nivel.style.setProperty('--ny', `${(y * H).toFixed(1)}px`);
   }
@@ -361,6 +377,7 @@ export async function criarCena({ palco, planta, nivel, inicio, aoPerder }: Opco
     if (palco.clientWidth === W && palco.clientHeight === H) return false;
     W = palco.clientWidth;
     H = palco.clientHeight;
+    andarNoTexto = 0;
     R.setPixelRatio(Math.min(devicePixelRatio, Math.min(W, H) < 600 ? 1.5 : 2));
     R.setSize(W, H, false);
     return true;
