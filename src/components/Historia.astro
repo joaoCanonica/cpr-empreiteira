@@ -1,0 +1,58 @@
+---
+/** Teaser. Sem nome, idade ou foto da sócia enquanto não houver autorização. Texto depende de historiaAprovada. */
+import { existe } from '../lib/paginas.ts';
+import Foto from './Foto.astro';
+---
+
+<section class="escuro">
+  <div class="foto">
+    <Foto nome="equipe/uniforme-cpr-pb.jpg" sizes="(max-width: 800px) 100vw, 50vw" />
+  </div>
+  <div class="texto">
+    <h2>A menina que pedia para ir à obra</h2>
+    <p class="abre">Quando criança, ela pedia para ir ao canteiro com o pai.</p>
+    <p class="abre">
+      Na primeira visita, o projeto estava aberto no meio da laje, com todos em volta, e para ela era só um desenho.
+    </p>
+    <p class="abre">Hoje ela toca a CPR, que nasce de mais de 20 anos de canteiro.</p>
+    {existe('/a-cpr') && <a href="/a-cpr">Ler a história</a>}
+  </div>
+</section>
+
+<style>
+  section {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .foto :global(figure) {
+    max-width: none !important;
+    height: 100%;
+  }
+  .foto :global(img) {
+    height: 100%;
+    max-height: 1155px;
+    border-radius: 0;
+    object-fit: cover;
+  }
+  .texto {
+    align-self: end;
+    padding: var(--secao) var(--margem);
+  }
+  p {
+    max-width: 24em;
+    margin-top: var(--e3);
+  }
+  a {
+    display: inline-block;
+    margin-top: var(--e4);
+    font-weight: 600;
+  }
+  @media (max-width: 800px) {
+    section {
+      grid-template-columns: 1fr;
+    }
+    .texto {
+      padding-block: var(--e5);
+    }
+  }
+</style>

@@ -1,0 +1,40 @@
+---
+/** Convite por e-mail ou WhatsApp. O formulário da Ficha da Obra entra aqui no Prompt 7. */
+import Contato from './Contato.astro';
+---
+
+<section id="ficha" class="grade">
+  <h2>Mande a sua obra</h2>
+  <div>
+    <p class="abre">
+      Cidade, número de pavimentos, etapa, início previsto e link do projeto. Com isso a conversa já começa pela
+      estrutura.
+    </p>
+    <Contato contexto="ficha" />
+  </div>
+</section>
+
+<style>
+  section {
+    align-items: end;
+    row-gap: var(--e3);
+    padding-block: var(--secao);
+    background: var(--papel);
+  }
+  h2 {
+    grid-column: 1 / 8;
+    font-size: var(--t-h1);
+  }
+  div {
+    grid-column: 8 / -1;
+  }
+  p {
+    margin-bottom: var(--e3);
+  }
+  @media (max-width: 800px) {
+    h2,
+    div {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

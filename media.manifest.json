@@ -220,6 +220,17 @@
     "altura": 1688
   },
   {
+    "arquivo": "media/video/canteiro-aereo.mp4",
+    "origem": "public/media/video/canteiro-loop.mp4, sem o trecho dos dois operários (2,2 s a 4,2 s)",
+    "qualidade": "B",
+    "pessoaIdentificavel": false,
+    "autorizacao": false,
+    "dependeMSantos": true,
+    "alt": "Imagens aéreas do Vega e do Square em execução.",
+    "largura": 640,
+    "altura": 662
+  },
+  {
     "arquivo": "media/video/canteiro-loop-poster.jpg",
     "origem": "_brutos/videos/v7-atualizacao-vega-square.mp4 (10 s)",
     "qualidade": "B",

@@ -1,0 +1,179 @@
+---
+/** Vega e Square na mesma linha de terra. Sem a autorização da M. Santos, a seção não é gerada. */
+import { publico } from '../config/campo.ts';
+import { corte } from '../lib/corte.ts';
+import { obrasPublicaveis } from '../lib/obras.ts';
+import { existe } from '../lib/paginas.ts';
+import Canteiro from './Canteiro.astro';
+
+const dia = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const porExtenso = (d: Date) => dia.format(d).replace(/^1 /, '1º ');
+
+const obras = (await obrasPublicaveis())
+  .map(({ data: o }) => {
+    const executados = o.marcos.reduce((n, m) => m.executados ?? n, 0);
+    const total = publico(o.pavimentos);
+    return {
+      nome: o.nome,
+      local: publico(o.local),
+      construtora: publico(o.construtora),
+      destaque: publico(o.destaque),
+      marco: o.marcos.at(-1)!,
+      executados,
+      total,
+      metros: publico(o.alturaMetros),
+      desenho: corte(executados, total),
+    };
+  })
+  .sort((a, b) => (b.total ?? 0) - (a.total ?? 0));
+---
+
+{
+  obras.length > 0 && (
+    <section aria-labelledby="obras-hoje">
+      <div class="grade">
+        <div class="abertura">
+          <h2 id="obras-hoje">Obras hoje</h2>
+          <p class="abre">Duas estruturas em execução em Porto Belo.</p>
+          <Canteiro sizes="(max-width: 900px) 90vw, 30vw" />
+        </div>
+        {obras.map((o) => (
+          <article>
+            <div class="desenho" style={`--l:${o.desenho.largura};--a:${o.desenho.altura}`}>
+              <Fragment set:html={o.desenho.svg} />
+              <p class="nota so-leitor">
+                {o.executados} {o.executados === 1 ? 'pavimento concretado' : 'pavimentos concretados'}
+                {o.total && ` de ${o.total}`}.
+              </p>
+            </div>
+            <div class="dados">
+              <h3>{o.nome}</h3>
+              <p class="nota">
+                {o.local && `${o.local.bairro}, ${o.local.cidade}. `}
+                {o.construtora}.
+                {o.total && o.metros && (
+                  <span>
+                    {o.total} pavimentos, {o.metros} m de altura.
+                  </span>
+                )}
+              </p>
+              {o.destaque && <p class="destaque">{o.destaque}</p>}
+              <p class="marco">
+                <time datetime={o.marco.data.toISOString().slice(0, 10)}>{porExtenso(o.marco.data)}</time>
+                {o.marco.texto}.
+              </p>
+            </div>
+          </article>
+        ))}
+        <p class="nota legenda">
+          Corte esquemático. Cheio: concretado. Tracejado: a executar. A linha quebrada indica que o prédio continua.
+        </p>
+        {existe('/obras') && (
+          <a class="todas" href="/obras">
+            Ver as obras por laje
+          </a>
+        )}
+      </div>
+    </section>
+  )
+}
+
+<style>
+  section {
+    padding-block: var(--secao);
+    background: var(--papel);
+  }
+  .grade {
+    row-gap: var(--e4);
+  }
+  .abertura {
+    grid-column: 1 / 5;
+    grid-row: span 2;
+  }
+  .abertura .abre {
+    margin: var(--e2) 0 var(--e4);
+  }
+  article {
+    display: grid;
+    grid-column: span 4;
+    /* As duas obras dividem as linhas: mesma linha de terra, mesmos títulos. */
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+    row-gap: var(--e3);
+  }
+  .desenho {
+    display: flex;
+    align-items: flex-end;
+  }
+  .desenho :global(svg) {
+    width: calc(var(--l) * 1.15px);
+    height: calc(var(--a) * 1.15px);
+  }
+  .desenho :global(.futuro) {
+    stroke: var(--cinza);
+    stroke-dasharray: 5 4;
+  }
+  .desenho :global(.fino) {
+    stroke: var(--cinza);
+  }
+  .desenho :global(.terra) {
+    stroke-width: 2;
+  }
+  h3 {
+    font-size: var(--t-h2);
+  }
+  .dados .nota {
+    margin-top: var(--e1);
+    color: var(--cinza);
+  }
+  .dados .nota span {
+    display: block;
+  }
+  .destaque {
+    max-width: 15em;
+    margin-top: var(--e3);
+    font: 640 var(--t-h3) / 1.08 var(--titulo);
+    font-stretch: 78%;
+    text-wrap: balance;
+  }
+  .marco {
+    max-width: 24em;
+    margin-top: var(--e3);
+    padding-top: var(--e2);
+    border-top: var(--fio);
+  }
+  time {
+    display: block;
+    color: var(--uniforme);
+    font-weight: 600;
+  }
+  .legenda {
+    grid-column: 5 / -1;
+    max-width: none;
+    color: var(--cinza);
+  }
+  .todas {
+    grid-column: 5 / -1;
+    justify-self: start;
+    font-weight: 600;
+  }
+  @media (max-width: 900px) {
+    .abertura,
+    article,
+    .legenda,
+    .todas {
+      grid-column: 1 / -1;
+    }
+    /* Desenho à esquerda, dados à direita, os dois na linha de terra. */
+    article {
+      grid-row: auto;
+      grid-template: auto / minmax(72px, 26%) 1fr;
+      gap: var(--e3);
+      align-items: end;
+    }
+    .desenho :global(svg) {
+      width: 100%;
+      height: auto;
+    }
+  }
+</style>

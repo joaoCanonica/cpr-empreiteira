@@ -1,36 +1,23 @@
 ---
-// Depois da abertura entram as seções da home (Prompt 3).
-import { publico } from '../config/campo.ts';
-import { empresa } from '../config/empresa.ts';
 import Abertura from '../components/Abertura.astro';
+import ErroQueSobe from '../components/ErroQueSobe.astro';
+import Fazemos from '../components/Fazemos.astro';
+import Ficha from '../components/Ficha.astro';
+import Historia from '../components/Historia.astro';
+import ObrasHoje from '../components/ObrasHoje.astro';
+import Rodape from '../components/Rodape.astro';
 import Base from '../layouts/Base.astro';
-
-const endereco = publico(empresa.endereco);
-const instagram = publico(empresa.instagram);
 ---
 
 <Base
   titulo="Empreiteira de estrutura de concreto armado em Porto Belo e Itapema | CPR"
   descricao="A CPR executa a estrutura de concreto armado de edifícios, da fundação à última laje. Atende Porto Belo e Itapema, em Santa Catarina."
 >
-  <Abertura depois="depois" />
-
-  <footer slot="rodape" id="depois" tabindex="-1">
-    <p>{publico(empresa.razaoSocial)} · CNPJ {publico(empresa.cnpj)}</p>
-    {
-      endereco && (
-        <p>
-          {endereco.rua}, {endereco.bairro}, {endereco.cidade}/{endereco.uf}, {endereco.cep}
-        </p>
-      )
-    }
-    {instagram && <a href={`https://www.instagram.com/${instagram}/`}>Instagram @{instagram}</a>}
-  </footer>
+  <Abertura depois="fazemos" />
+  <Fazemos id="fazemos" />
+  <ObrasHoje />
+  <ErroQueSobe />
+  <Historia />
+  <Ficha />
+  <Rodape slot="rodape" />
 </Base>
-
-<style>
-  footer {
-    padding: var(--e5) var(--margem);
-    color: var(--cinza);
-  }
-</style>

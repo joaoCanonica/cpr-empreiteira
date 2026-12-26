@@ -18,9 +18,11 @@ const obras = defineCollection({
     local: campo(z.strictObject({ rua: z.string(), bairro: z.string(), cidade: z.literal('Porto Belo') })),
     pavimentos: campo(z.number().int().positive()),
     alturaMetros: campo(z.number().positive()),
-    /** Do mais antigo para o mais novo. */
+    /** O número mais forte da obra, em uma frase. */
+    destaque: campo(z.string().min(1)),
+    /** Do mais antigo para o mais novo. executados: lajes já concretadas naquela data, se mudou. */
     marcos: z
-      .array(z.strictObject({ data: z.coerce.date(), texto: z.string().min(1) }))
+      .array(z.strictObject({ data: z.coerce.date(), texto: z.string().min(1), executados: z.number().int().min(0).optional() }))
       .min(1)
       .refine((m) => m.every((x, i) => i === 0 || x.data >= m[i - 1]!.data), 'Marcos fora de ordem de data'),
   }),

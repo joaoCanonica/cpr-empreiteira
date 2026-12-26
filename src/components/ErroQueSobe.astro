@@ -1,0 +1,48 @@
+---
+/** Texto e foto por enquanto. O módulo interativo entra aqui no Prompt 5. */
+import Foto from './Foto.astro';
+---
+
+<section id="erro-que-sobe" class="grade">
+  <div class="texto">
+    <h2>O erro que sobe</h2>
+    <p class="abre">
+      Uma viga fora de medida, se for concretada, atrapalha todos os passos seguintes. Por isso a equipe confere antes
+      de o concreto chegar.
+    </p>
+  </div>
+  <div class="foto">
+    <Foto
+      nome="equipe/detalhe-armadura-espacador.jpg"
+      sizes="(max-width: 800px) 90vw, 34vw"
+      legenda="O espaçador mantém o aço na distância certa da fôrma."
+    />
+  </div>
+</section>
+
+<style>
+  section {
+    align-items: end;
+    row-gap: var(--e4);
+    padding-block: var(--secao);
+  }
+  .texto {
+    grid-column: 1 / 8;
+  }
+  h2 {
+    font-size: var(--t-h1);
+  }
+  .abre {
+    max-width: 26em;
+    margin-top: var(--e3);
+  }
+  .foto {
+    grid-column: 9 / -1;
+  }
+  @media (max-width: 800px) {
+    .texto,
+    .foto {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

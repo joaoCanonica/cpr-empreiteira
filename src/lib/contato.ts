@@ -1,10 +1,14 @@
 import { publico } from '../config/campo.ts';
 import { empresa, type Empresa } from '../config/empresa.ts';
 
-export type Contexto = 'obra' | 'trabalho';
+export type Contexto = 'obra' | 'ficha' | 'trabalho';
 
 const mensagens: Record<Contexto, { assunto: string; texto: string }> = {
   obra: { assunto: 'Estrutura da minha obra', texto: 'Olá. Quero falar sobre a estrutura de uma obra.' },
+  ficha: {
+    assunto: 'Estrutura da minha obra',
+    texto: 'Cidade:\nPavimentos:\nEtapa da obra:\nInício previsto:\nLink do projeto:\n\nNome e empresa:\n',
+  },
   trabalho: { assunto: 'Quero trabalhar na CPR', texto: 'Olá. Quero trabalhar na CPR.' },
 };
 
@@ -37,8 +41,11 @@ export function contato(contexto: Contexto = 'obra', dados: Empresa = empresa): 
   if (!email) throw new Error('Nenhum canal de contato confirmado em src/config/empresa.ts');
   return {
     canal: 'email',
-    href: `mailto:${email}?subject=${encodeURIComponent(assunto)}`,
-    rotulo: contexto === 'obra' ? 'Enviar projeto por e-mail' : 'Escrever por e-mail',
-    rotuloCurto: contexto === 'obra' ? 'Enviar projeto' : 'Escrever',
+    href:
+      `mailto:${email}?subject=${encodeURIComponent(assunto)}` +
+      // quebra de linha em mailto: é CRLF (RFC 6068)
+      (contexto === 'ficha' ? `&body=${encodeURIComponent(texto.replaceAll('\n', '\r\n'))}` : ''),
+    rotulo: contexto === 'trabalho' ? 'Escrever por e-mail' : 'Enviar projeto por e-mail',
+    rotuloCurto: contexto === 'trabalho' ? 'Escrever' : 'Enviar projeto',
   };
 }

@@ -4,10 +4,13 @@ local: { v: { rua: Rua José Roberto Otto, bairro: Perequê, cidade: Porto Belo 
 # Número da CPR. Um portal imobiliário fala em 25: conferir com a M. Santos.
 pavimentos: { v: 26, s: confirmado }
 alturaMetros: { v: 91, s: confirmado }
+destaque: { v: Mais de 400 m³ de concreto e 70 toneladas de aço em um pavimento., s: confirmado }
 marcos:
   - data: 2026-09-29
     texto: "Preparação da estrutura, cerca de 50 toneladas de aço na etapa"
   - data: 2026-10-27
     texto: "1º pavimento de garagem concretado: mais de 400 m³ de concreto e 70 toneladas de aço"
+    executados: 1
   - data: 2026-12-01
     texto: "Indo para o 3º pavimento de garagem"
+    executados: 2
