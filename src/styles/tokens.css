@@ -1,0 +1,33 @@
+:root {
+  /* Cores. Os pares permitidos estão em src/lib/contraste.ts e são testados. */
+  --prancha: #e4e6e4;
+  --papel: #f7f8f6;
+  --grafite: #17191a;
+  --cinza: #565c5d;
+  --uniforme: #0f7a4b;
+  /* Só dentro de desenho e 3D. Nunca em texto ou botão. */
+  --madeira: #c99c5e;
+  --aco: #9a4a2c;
+
+  --titulo: 'Saira', 'Saira reserva', sans-serif;
+  --texto: 'Instrument Sans', 'Instrument reserva', system-ui, sans-serif;
+
+  --t-h1: clamp(3rem, 2.05rem + 6.2vw, 7.6rem);
+  --t-h2: clamp(2.4rem, 1.7rem + 3.6vw, 5rem);
+  --t-h3: clamp(1.5rem, 1.25rem + 1.2vw, 2.25rem);
+  --t-abre: clamp(1.125rem, 1.05rem + 0.4vw, 1.375rem);
+  --t-corpo: 1.0625rem;
+  --t-nota: 0.875rem;
+
+  --e1: 0.5rem;
+  --e2: 1rem;
+  --e3: 1.5rem;
+  --e4: 2.5rem;
+  --e5: 4rem;
+  --secao: clamp(4.5rem, 3rem + 7vw, 10rem);
+
+  --margem: clamp(20px, 5vw, 80px);
+  --vao: clamp(16px, 2vw, 32px);
+  --raio: 2px;
+  --fio: 1px solid var(--grafite);
+}

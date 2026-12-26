@@ -2,10 +2,10 @@
 // Página provisória da fundação. A abertura entra no Prompt 2 e a home no Prompt 3.
 import { publico } from '../config/campo.ts';
 import { empresa } from '../config/empresa.ts';
+import Contato from '../components/Contato.astro';
+import Logo from '../components/Logo.astro';
 import Base from '../layouts/Base.astro';
-import { contato } from '../lib/contato.ts';
 
-const link = contato('obra');
 const endereco = publico(empresa.endereco);
 const instagram = publico(empresa.instagram);
 ---
@@ -15,13 +15,13 @@ const instagram = publico(empresa.instagram);
   descricao="A CPR executa a estrutura de concreto armado de edifícios, da fundação à última laje. Atende Porto Belo e Itapema, em Santa Catarina."
 >
   <header slot="topo">
-    <img src="/media/brand/cpr-horizontal.svg" alt="CPR Empreiteira" width="218" height="56" />
+    <Logo />
   </header>
 
   <section>
     <h1>Estrutura de concreto armado, da fundação à última laje.</h1>
-    <p>A CPR executa só a estrutura do edifício. Atende Porto Belo e Itapema.</p>
-    <a class="botao" href={link.href}>{link.rotulo}</a>
+    <p class="abre">A CPR executa só a estrutura do edifício. Atende Porto Belo e Itapema.</p>
+    <Contato />
   </section>
 
   <footer slot="rodape">
@@ -43,36 +43,17 @@ const instagram = publico(empresa.instagram);
   section {
     padding: clamp(18px, 3vw, 36px) var(--margem);
   }
-  header img {
-    display: block;
-  }
   section {
-    min-height: 60vh;
+    display: grid;
+    gap: var(--e3);
+    align-content: center;
+    justify-items: start;
+    min-height: 70vh;
   }
   h1 {
-    max-width: 16ch;
-    margin: 6vh 0 0;
-    font-size: clamp(2.5rem, 6vw, 5rem);
-    line-height: 1;
-    text-wrap: balance;
-  }
-  .botao {
-    display: inline-block;
-    margin-top: 0.6rem;
-    padding: 0.8em 1.25em;
-    border-radius: 2px;
-    background: var(--grafite);
-    color: #fff;
-    font-weight: 600;
-    text-decoration: none;
-  }
-  .botao:hover {
-    background: var(--uniforme);
+    max-width: 7em;
   }
   footer {
     color: var(--cinza);
-  }
-  footer p {
-    margin: 0 0 0.3rem;
   }
 </style>

@@ -8,6 +8,15 @@ const site = publico(empresa.dominio);
 export default defineConfig({
   output: 'static',
   ...(site && { site }),
-  integrations: [verdade()],
+  integrations: [
+    verdade(),
+    {
+      name: 'cpr:estilo',
+      hooks: {
+        'astro:config:setup': ({ injectRoute }) =>
+          injectRoute({ pattern: '/_estilo', entrypoint: './src/estilo/Estilo.astro' }),
+      },
+    },
+  ],
   devToolbar: { enabled: false },
 });

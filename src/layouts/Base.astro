@@ -1,5 +1,6 @@
 ---
 import Pendencias from '../components/Pendencias.astro';
+import saira from '../fontes/saira-cpr.woff2?url';
 import '../styles/base.css';
 
 interface Props {
@@ -23,6 +24,7 @@ const canonical = Astro.site && new URL(Astro.url.pathname, Astro.site).href;
     <meta name="description" content={descricao} />
     {!indexavel && <meta name="robots" content="noindex" />}
     {canonical && <link rel="canonical" href={canonical} />}
+    <link rel="preload" href={saira} as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="theme-color" content="#E4E6E4" />
